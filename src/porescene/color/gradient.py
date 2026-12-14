@@ -18,21 +18,21 @@ class Gradient(ABC):
 
     def __init__(
         self,
-        colors: list[Color] = [Color("#FFF"), Color("#000")],
+        colors: list[Color] | None = None,
         boundary_lower: float = 0.0,
         boundary_upper: float = 1.0,
         /,
-        color_nan: Color = Color("#888888"),
-        color_below: Color = Color("#FFFFFF"),
-        color_above: Color = Color("#000000"),
+        color_nan: Color | None = None,
+        color_below: Color | None = None,
+        color_above: Color | None = None,
         fit: bool = False,
     ) -> None:
-        self.colors = colors
+        self.colors = [Color("#FFF"), Color("#000")] if colors is None else colors
         self.boundary_lower = boundary_lower
         self.boundary_upper = boundary_upper
-        self.color_nan = color_nan
-        self.color_below = color_below
-        self.color_above = color_above
+        self.color_nan = Color("#888888") if color_nan is None else color_nan
+        self.color_below = Color("#FFFFFF") if color_below is None else color_below
+        self.color_above = Color("#000000") if color_above is None else color_above
         self.fit = fit
 
     def __call__(self, values: npt.ArrayLike) -> ColorArray:
