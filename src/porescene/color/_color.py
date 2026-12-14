@@ -237,4 +237,4 @@ class Color:
         """
         Current color formatted as `rgb(R, G, B, A)`.
         """
-        return f"rgba({self.rgba[0]}, {self.rgba[1]}, " f"{self.rgba[2]}, {self.rgba[3]})"
+        return f"rgba({self.rgba[0]}, {self.rgba[1]}, {self.rgba[2]}, {self.rgba[3]})"
