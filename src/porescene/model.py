@@ -15,6 +15,7 @@ variables, typically imported from a MATLAB ``.mat`` file:
 * :class:`StateVariableMap` -- maps a quantity to the ``.mat`` variables holding it.
 """
 
+from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from math import floor
 from pathlib import Path
@@ -87,9 +88,8 @@ class PoreNetworkQuantity:
         return self._interpolation
 
     @interpolation.setter
-    def interpolation(self, arg: InterpolationType) -> Self:
+    def interpolation(self, arg: InterpolationType):
         self._interpolation = arg
-        return self
 
     @property
     def name(self) -> str:
@@ -97,9 +97,8 @@ class PoreNetworkQuantity:
         return self._name
 
     @name.setter
-    def name(self, arg: str) -> Self:
+    def name(self, arg: str):
         self._name = arg
-        return self
 
     @property
     def pore_values(self) -> np.ndarray | None:
@@ -107,9 +106,8 @@ class PoreNetworkQuantity:
         return self._pore_values
 
     @pore_values.setter
-    def pore_values(self, arg: np.ndarray | None) -> Self:
+    def pore_values(self, arg: np.ndarray | None):
         self._pore_values = arg
-        return self
 
     @property
     def throat_values(self) -> np.ndarray | None:
@@ -117,9 +115,8 @@ class PoreNetworkQuantity:
         return self._throat_values
 
     @throat_values.setter
-    def throat_values(self, arg: np.ndarray | None) -> Self:
+    def throat_values(self, arg: np.ndarray | None):
         self._throat_values = arg
-        return self
 
 
 class PoreNetworkState:
@@ -208,9 +205,8 @@ class PoreNetworkState:
         return self._no
 
     @no.setter
-    def no(self, arg: int | None) -> Self:
+    def no(self, arg: int | None):
         self._no = arg
-        return self
 
     @property
     def quantities(self) -> list[PoreNetworkQuantity]:
@@ -220,9 +216,8 @@ class PoreNetworkState:
         return self._quantities
 
     @quantities.setter
-    def quantities(self, arg: list[PoreNetworkQuantity]) -> Self:
+    def quantities(self, arg: list[PoreNetworkQuantity]):
         self._quantities = arg
-        return self
 
     @property
     def time_point(self) -> float | None:
@@ -238,9 +233,8 @@ class PoreNetworkState:
         return self._time_point
 
     @time_point.setter
-    def time_point(self, arg: float | None) -> Self:
+    def time_point(self, arg: float | None):
         self._time_point = arg
-        return self
 
 
 class StateVariableMap:
@@ -286,8 +280,7 @@ class StateVariableMap:
         return self._name
 
     @name.setter
-    def name(self, v: str) -> str:
-
+    def name(self, v: str):
         self._name = v
 
     @property
@@ -334,10 +327,35 @@ class PoreNetwork:
 
     def __init__(self) -> None:
         self.states = []
-        self.pore_radius = None
-        self.throat_radius = None
+        self.length_x = None
+        self.length_y = None
+        self.length_z = None
         self.pore_coordination_number = None
         self.throat_coordination_number = None
+        self.pore_neighboring_pores = None
+        self.pore_position = None
+        self.pore_position_top = None
+        self.pore_position_bottom = None
+        self.pore_position_left = None
+        self.pore_position_right = None
+        self.pore_position_front = None
+        self.pore_position_back = None
+        self.pore_radius = None
+        self.pores_top = None
+        self.pores_bottom = None
+        self.pores_left = None
+        self.pores_right = None
+        self.pores_front = None
+        self.pores_back = None
+        self.throat_length = None
+        self.throat_radius = None
+        self.throat_radius_top = None
+        self.throat_radius_bottom = None
+        self.throat_radius_left = None
+        self.throat_radius_right = None
+        self.throat_radius_front = None
+        self.throat_radius_back = None
+        self.throat_neighboring_pores = None
 
     @classmethod
     def from_mat(
@@ -413,7 +431,8 @@ class PoreNetwork:
             Path to the MATLAB ``.mat`` file.
         vars_nwk : dict[str, str]
             A map that specifies the corresponding variables in the ``.mat`` file for the
-            attributes of the :class:`PoreNetwork` instance.
+            attributes of the :class:`PoreNetwork` instance. Keys missing from the map
+            are skipped, so a partial map importing only some attributes is fine.
         vars_state : Sequence[StateVariableMap], optional
             The :class:`StateVariableMap` instances that relate the state variables in
             the ``.mat`` file to :class:`PoreNetworkQuantity` instances.
@@ -497,6 +516,9 @@ class PoreNetwork:
 
         with File(pth) as f:
             pn = cls()
+            # a map key that is missing resolves to a name no file contains, so the
+            # attribute is skipped instead of raising KeyError
+            vars_nwk = defaultdict(lambda: "", vars_nwk)
             if vars_nwk["length_x"] in f:
                 pn.length_x = np.array(f[vars_nwk["length_x"]]).item()
             if vars_nwk["length_y"] in f:
@@ -553,8 +575,6 @@ class PoreNetwork:
                 )
             if vars_nwk["pore_radius"] in f:
                 pn.pore_radius = np.array(f[vars_nwk["pore_radius"]]).ravel()
-            if "r_p_eqs" in f:  # equivalent-sphere radius overrides r_p if present
-                pn.pore_radius = np.array(f["r_p_eqs"]).ravel()
             if vars_nwk["throat_radius"] in f:
                 pn.throat_radius = np.array(f[vars_nwk["throat_radius"]]).ravel()
             if vars_nwk["throat_radius_top"] in f:
@@ -607,12 +627,12 @@ class PoreNetwork:
         return self.get_state(idx)
 
     def __str__(self):
+        if self.length_x is None or self.length_y is None or self.length_z is None:
+            return "PoreNetwork: (no domain size loaded)"
         return (
             "PoreNetwork:\n"
             f"  - Domain size: {self.length_x * 1e6:.1f} x "
             f"{self.length_y * 1e6:.1f} x {self.length_z * 1e6:.1f} µm\n"
-            # f"  - Pore radius: {self.pore_radius.mean() * 1e6:.2f} µm\n"
-            # f"  - Pore radius: {self.throat_radius.mean() * 1e6:.2f} µm\n"
         )
 
     def add_state(self, no_state: PoreNetworkState) -> Self:
@@ -1460,11 +1480,11 @@ class PoreNetwork:
         Radius of each throat connection into the surrounding at the bottom domain
         boundary.
         """
-        return self._throat_radius_bot
+        return self._throat_radius_bottom
 
     @throat_radius_bottom.setter
     def throat_radius_bottom(self, arg: np.ndarray | None):
-        self._throat_radius_bot = arg
+        self._throat_radius_bottom = arg
 
     @property
     def throat_radius_left(self) -> np.ndarray | None:
