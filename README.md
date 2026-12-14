@@ -25,7 +25,71 @@ papers, presentations, and animations.
 pip install porescene
 ```
 
-More detailed instructions are provided in the [documentation](https://porescene.readthedocs.io).
+PoreScene requires Python 3.13 (Blender's bundled version) and works on Linux,
+Windows, and macOS. More detailed instructions, including hardware requirements and
+GPU backends, are in the [documentation](https://porescene.readthedocs.io).
+
+## Quickstart
+
+Render a pore network colored by radius, with a matching colorbar and on-scale axes:
+
+```python
+import json
+from pathlib import Path
+
+from porescene import image, worker
+from porescene.color.palette import Colormap, Palette
+from porescene.config import QuantityConfiguration
+from porescene.model import PoreNetwork
+from porescene.scene import Scene
+from porescene.utility import CompassDirection, Orientation
+
+pth_data = Path("data")  # the datasets shipped in this repository
+pth_out = Path("tmp/quickstart")
+pth_out.mkdir(parents=True, exist_ok=True)
+
+# load the pore network from a MATLAB v7.3 file, using the variable map
+with open(pth_data / "map_vars.json") as f:
+    map_vars = json.load(f)
+pn = PoreNetwork.from_mat(pth_data / "pnm.mat", map_vars["data_network"])
+
+# describe the scene: geometry, axes, and a "radius" quantity with its colormap
+sc = Scene(pn.extent)
+worker.build_structure(sc, pn)
+sc.create_axes()
+sc.config_scene.add_quantity(
+    QuantityConfiguration(
+        "radius",
+        Palette.load(Colormap.EMBER).reversed(),
+        heading="Diameter [µm]",
+        orientation=Orientation.VERTICAL,
+        align=CompassDirection.WEST,
+        factor=2e6,  # radius in m -> diameter in µm
+    )
+)
+
+# render the network and the colorbar on one shared scale, and compose both
+pth_vis = worker.make_radius(pth_out, pn, sc)
+pth_cb = worker.make_colorbar(pth_out, pn, sc, "radius")
+pth_img = image.compose_colorbar(pth_vis, pth_cb)
+print(f"Figure written to {pth_img}")
+```
+
+Complete, runnable scripts for every feature are in [`example/`](example/).
+
+## Development
+
+To run the tests, clone the repository and install the development environment:
+
+```console
+uv sync --locked
+uv run pytest
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report issues, ask for support,
+and open a pull request. The test suite also runs on every push and pull request on
+Linux, Windows, and macOS (see the *tests* badge above), with coverage reported to
+Codecov.
 
 ## Citation
 

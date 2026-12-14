@@ -1,0 +1,59 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Check lock file is in sync
+        run: uv lock --check
+      - name: Install dependencies (Python 3.13, dev group)
+        run: uv sync --locked --python 3.13
+      - name: Run tests with coverage
+        run: uv run pytest --cov=porescene --cov-report=xml --cov-report=term
+      - name: Upload coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ matrix.os }}
+          path: coverage.xml
+
+  coverage:
+    needs: pytest
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+      - name: Download coverage reports
+        uses: actions/download-artifact@v7
+        with:
+          path: coverage
+          pattern: coverage-*
+          merge-multiple: true
+      - name: Combine and report
+        run: |
+          uvx coverage combine coverage/
+          uvx coverage report --fail-under=30
+      - name: Upload to Codecov
+        if: github.event_name == 'push'
+        uses: codecov/codecov-action@v5
+        with:
+          files: coverage.xml
+          flags: unittests

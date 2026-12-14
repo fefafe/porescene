@@ -23,15 +23,15 @@ Open an issue on [GitHub](https://github.com/fefafe/porescene/issues) and includ
 ## Pull requests
 
 1. Fork the repository and create a branch from `main`.
-2. Set up the development environment:
+2. Set up the development environment (uv also downloads Python 3.13 for you):
 
    ```console
-   poetry install
+   uv sync --locked
    pre-commit install
    ```
 
 3. Make your changes and keep them focused on a single topic.
-4. Run the tests with `pytest` and make sure the pre-commit hooks pass.
+4. Run the tests with `uv run pytest` and make sure the pre-commit hooks pass.
 5. Open a pull request describing what you changed and why.
 
 ## Examples

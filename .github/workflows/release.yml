@@ -14,15 +14,12 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      - name: Install Poetry
-        run: pipx install poetry==2.3.2
-      - uses: actions/setup-python@v7
+      - uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.13"
-          cache: poetry
+          enable-cache: true
       - name: Check tag matches project version
         run: |
-          version="$(poetry version --short)"
+          version="$(uv version --short)"
           tag="${GITHUB_REF_NAME#v}"
           if [ "$version" != "$tag" ]; then
             echo "::error::Tag $GITHUB_REF_NAME does not match pyproject version $version"
@@ -37,15 +34,15 @@ jobs:
             exit 1
           fi
       - name: Check lock file is in sync
-        run: poetry check --lock
-      - name: Install dependencies
-        run: poetry install --with dev --no-interaction
+        run: uv lock --check
+      - name: Install dependencies (Python 3.13, dev group)
+        run: uv sync --locked --python 3.13
       - name: Run tests
-        run: poetry run pytest
+        run: uv run pytest
       - name: Build distributions
-        run: poetry build
+        run: uv build
       - name: Validate distribution metadata
-        run: pipx run twine check --strict dist/*
+        run: uvx twine check --strict dist/*
       - uses: actions/upload-artifact@v7
         with:
           name: dist
