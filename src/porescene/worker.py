@@ -100,7 +100,7 @@ def _quantity_geometry(pn: PoreNetwork, sc: Scene, name: str) -> PoreNetworkQuan
             if not b_value:
                 continue
             if getattr(pn, f"throat_radius_{b_name}") is None:
-                raise Exception(
+                raise ValueError(
                     "Missing data: make sure that PoreNetwork.throat_radius_"
                     f"{b_name} and PoreNetwork.pore_position_{b_name} are not empty."
                 )
@@ -197,7 +197,7 @@ def build_structure(
                     )
                     r_t = np.concatenate([r_t, getattr(pn, f"throat_radius_{b_name}")])
                 else:
-                    raise Exception(
+                    raise ValueError(
                         "Missing data: make sure that PoreNetwork.throat_radius_"
                         f"{b_name} and PoreNetwork.pore_position_{b_name} are not "
                         "empty."
@@ -218,7 +218,33 @@ def build_structure(
     return sc
 
 
-def make_clusters(pth: Path, sc: Scene, no: list[int] = None):
+def make_clusters(
+    pth: Path,
+    sc: Scene,
+    no: list[int] | None = None,
+) -> tuple[Scene, str]:
+    """
+    Renders only the clusters whose labels are given, scaled to fill the scene.
+
+    All cluster objects are hidden first, then the ones in ``no`` are shown again and
+    scaled in place so that the largest spans the scene's bounding box. The render is
+    written to ``pth``.
+
+    Parameters
+    ----------
+    pth : Path
+        Output path the rendered image is written to.
+    sc : Scene
+        Scene holding the clusters, as built by :meth:`Scene.create_clusters`.
+    no : list[int] | None, optional
+        Labels of the clusters to show, by default ``[0]``.
+
+    Returns
+    -------
+    tuple[Scene, str]
+        The scene and the name of the rendered layer (``label@<n>`` for a single
+        cluster, ``labels`` for several).
+    """
     if no is None:
         no = [0]
     col = bpy.data.collections.get("Clusters")
@@ -237,44 +263,24 @@ def make_clusters(pth: Path, sc: Scene, no: list[int] = None):
     dim = np.array(
         (bb_max[0] - bb_min[0], bb_max[1] - bb_min[1], bb_max[2] - bb_min[2]),
     )
-    # sc.config_axes.set_labels(dim[0], dim[1], dim[2])
-    # sc.scale = sc.size_bounding_box / max(dim)
-    # sc.shift = (sc.size_bounding_box - dim * sc.scale) / 2
-    # sc.aspect = dim / max(dim)
-    # sc.remove_axes()
-    # sc.create_axes()
     for n in no:
         obj = col.objects.get(f"label_{n}")
         scale = sc.size_bounding_box / max(dim)
         scale = (scale, scale, scale)
         mw = obj.matrix_world
 
-        # Thanks to https://blender.stackexchange.com/questions/179028/scale-object-in-place-keeping-its-origin
+        # scale the object in place, keeping its origin:
+        # https://blender.stackexchange.com/questions/179028/scale-object-in-place-keeping-its-origin
         bbox = [Vector(b) for b in obj.bound_box]
         go = mw @ Vector(sum(bbox, Vector()) / 8)
-        T = Matrix.Translation(go)
-        S = Matrix.Diagonal(scale).to_4x4()
-        T2 = Matrix.Translation(-go)
-        M = T @ S @ T2
-        obj.matrix_world = M @ obj.matrix_world
-        obj.location += Vector((5, 5, 5))
+        t = Matrix.Translation(go)
+        s = Matrix.Diagonal(scale).to_4x4()
+        t2 = Matrix.Translation(-go)
+        m = t @ s @ t2
+        obj.matrix_world = m @ obj.matrix_world
 
-    #     # scale = (2, 2, 1)
-    #     # bbox = [Vector(b) for b in obj.bound_box]
-    #     # o = sum(bbox, Vector()) / 8
-    #     # T = Matrix.Translation(o)
-    #     # S = Matrix.Diagonal(scale).to_4x4()
-    #     # T2 = Matrix.Translation(-o)
-    #     # M = T @ S @ T2
-
-    #     # ob.data.transform(M)
-    #     obj.data.update()
-
-    if len(no) == 1:
-        fname = f"label@{no[0]}"
-    else:
-        fname = "labels"
-    fname = sc.render(pth, fname)
+    fname = f"label@{no[0]}" if len(no) == 1 else "labels"
+    sc.render(pth)
     return sc, fname
 
 
