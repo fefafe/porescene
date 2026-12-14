@@ -274,7 +274,7 @@ class Palette:
         """
         return util.n_equidistant(self.colors, n)
 
-    def random(self, n: int = 1) -> list[Color]:
+    def random(self, n: int = 1, *, seed: int | None = None) -> list[Color]:
         """
         Returns randomly selected colors from the palette.
 
@@ -282,11 +282,13 @@ class Palette:
         ----------
         n : int, optional
             Number of colors to return, by default 1
+        seed : int | None, optional
+            Seed for the random selection, by default None. Give a seed to make the
+            selection reproducible; with ``None`` the global :mod:`random` state is
+            used, so seeding :func:`random.seed` works as before.
         """
-        colors = []
-        for _ in range(n):
-            colors.append(random.choice(self.colors))
-        return colors
+        rng = random if seed is None else random.Random(seed)
+        return [rng.choice(self.colors) for _ in range(n)]
 
     def reversed(self) -> list[Color]:
         """

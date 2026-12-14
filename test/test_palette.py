@@ -155,6 +155,19 @@ def test_random_is_reproducible_when_seeded(palette):
     assert [c.hex for c in palette.random(5)] == first
 
 
+def test_random_seed_parameter_makes_it_reproducible(palette):
+    first = [c.hex for c in palette.random(5, seed=42)]
+    assert [c.hex for c in palette.random(5, seed=42)] == first
+    assert [c.hex for c in palette.random(5, seed=43)] != first
+
+
+def test_random_seed_does_not_touch_the_global_state(palette):
+    random.seed(0)
+    state = random.getstate()
+    palette.random(5, seed=42)
+    assert random.getstate() == state
+
+
 # =============================================================================
 # FeFaPalette
 
