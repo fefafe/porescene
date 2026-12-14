@@ -1311,8 +1311,8 @@ class GradientAnnotation(TitledAnnotation, abc.ABC):
         self.gradient_length = 10
         self.line_width = 0.06
         self.roundness = 0.1
-        self.seperator_decimal = "DOT"
-        self.seperator_exponent = MultiplicationSymbol.CROSS
+        self.separator_decimal = "DOT"
+        self.separator_exponent = MultiplicationSymbol.CROSS
         self.spacing_axis = 0.1
         self.text_nan = "NaN"
         self.tick_length = 0.25
@@ -1467,7 +1467,7 @@ class GradientAnnotation(TitledAnnotation, abc.ABC):
             zip(self._tick_fractions(), self.ticks, strict=True)
         ):
             label = str(tick)
-            if self.seperator_decimal == "COMMA":
+            if self.separator_decimal == "COMMA":
                 label = label.replace(".", ",")
 
             if self.orientation is Orientation.VERTICAL:
@@ -1563,9 +1563,9 @@ class GradientAnnotation(TitledAnnotation, abc.ABC):
         stands next to.
         """
         bar = self._bar
-        separator = self.seperator_exponent.value
+        separator = self.separator_exponent.value
         exponent = str(self.exponent)
-        if self.seperator_decimal == "COMMA":
+        if self.separator_decimal == "COMMA":
             exponent = exponent.replace(".", ",")
 
         if self.orientation is Orientation.VERTICAL:
@@ -1790,22 +1790,22 @@ class GradientAnnotation(TitledAnnotation, abc.ABC):
         self._roundness = cm2px(arg)
 
     @property
-    def seperator_decimal(self) -> str:
+    def separator_decimal(self) -> str:
         """Decimal separator of the tick labels, either ``"COMMA"`` or ``"DOT"``."""
-        return self._seperator_decimal
+        return self._separator_decimal
 
-    @seperator_decimal.setter
-    def seperator_decimal(self, arg: str):
-        self._seperator_decimal = arg
+    @separator_decimal.setter
+    def separator_decimal(self, arg: str):
+        self._separator_decimal = arg
 
     @property
-    def seperator_exponent(self) -> MultiplicationSymbol:
+    def separator_exponent(self) -> MultiplicationSymbol:
         """Multiplication sign written in front of the exponent."""
-        return self._seperator_exponent
+        return self._separator_exponent
 
-    @seperator_exponent.setter
-    def seperator_exponent(self, arg: MultiplicationSymbol):
-        self._seperator_exponent = arg
+    @separator_exponent.setter
+    def separator_exponent(self, arg: MultiplicationSymbol):
+        self._separator_exponent = arg
 
     @property
     def spacing_axis(self) -> float:
