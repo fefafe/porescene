@@ -22,6 +22,7 @@ from porescene.color import Color, ColorArray
 from porescene.config import (
     AxesConfiguration,
     ImageConfiguration,
+    QuantityConfiguration,
     RenderConfiguration,
     SceneConfiguration,
 )
@@ -174,7 +175,10 @@ class Scene:
         pth_config : Path
             Path to the PoreScene JSON configuration file. Its optional ``"axes"``,
             ``"image"`` and ``"render"`` sections populate :attr:`config_axes`,
-            :attr:`config_image` and :attr:`config_render`, respectively.
+            :attr:`config_image` and :attr:`config_render`, respectively, and its
+            optional ``"properties"`` list registers one
+            :class:`~porescene.config.QuantityConfiguration` per entry on
+            :attr:`config_scene`. Unknown sections and keys raise a warning.
 
         Returns
         -------
@@ -187,12 +191,29 @@ class Scene:
         with pth_config.open(mode="r", encoding="UTF-8") as json_data:
             config = json.load(json_data)
 
+        sections_valid = ["axes", "image", "render", "properties"]
+        for key in config:
+            if key not in sections_valid and not key.startswith("$"):
+                warnings.warn(
+                    f"Unknown section '{key}' in the PoreScene JSON configuration, "
+                    "it is ignored",
+                    stacklevel=2,
+                )
+
         if "axes" in config:
             ins.config_axes = AxesConfiguration.from_dict(extent, config["axes"])
         if "image" in config:
             ins.config_image = ImageConfiguration.from_dict(config["image"])
         if "render" in config:
             ins.config_render = RenderConfiguration.from_dict(config["render"])
+        for prop in config.get("properties", []):
+            ins.config_scene.add_quantity(
+                QuantityConfiguration(
+                    prop["id"],
+                    heading=prop.get("heading"),
+                    factor=prop.get("factor", 1.0),
+                )
+            )
 
         return ins
 
@@ -261,7 +282,7 @@ class Scene:
                 )
             return self
 
-        raise Exception(f"There is no mesh or collection named '{name_mesh}'")
+        raise ValueError(f"There is no mesh or collection named '{name_mesh}'")
 
     def create_axes(self) -> Self:
         """
@@ -543,7 +564,7 @@ class Scene:
             return
 
         if spec.minor_special and cfg.num_ticks_minor == 1:
-            spacing = pos[1] - pos[0] / 2
+            spacing = (pos[1] - pos[0]) / 2
         else:
             spacing = (pos[1] - pos[0]) / (cfg.num_ticks_minor + 1)
 
@@ -1172,7 +1193,8 @@ class Scene:
             p.add_task("load", total=None)
             _import_object(pth)
             selected = bpy.context.selected_objects
-            assert selected
+            if not selected:
+                raise ValueError(f"Importing '{pth.name}' selected no object")
             obj = selected[0]
         mesh = cast(bpy.types.Mesh, obj.data)
         obj.name = name
@@ -1288,7 +1310,8 @@ class Scene:
             p.add_task("load", total=None)
             _import_object(pth)
             selected = bpy.context.selected_objects
-            assert selected
+            if not selected:
+                raise ValueError(f"Importing '{pth.name}' selected no object")
             obj = selected[0]
         mesh = cast(bpy.types.Mesh, obj.data)
         obj.name = name
@@ -1334,7 +1357,7 @@ class Scene:
 
     def hide_clusters(self) -> Self:
         """
-        Hides all spheres from render scene."""
+        Hides all clusters from the render scene."""
         col = bpy.data.collections.get("Clusters")
         if col:
             col.hide_render = True
@@ -1392,7 +1415,7 @@ class Scene:
                 bpy.data.objects.remove(obj)
         return self
 
-    def remove_void(self, names: tuple[str, ...] = ("void")) -> Self:
+    def remove_void(self, names: tuple[str, ...] = ("void",)) -> Self:
         """
         Removes any void from the scene.
         """
@@ -1403,6 +1426,7 @@ class Scene:
             obj = bpy.data.meshes.get(name)
             if obj:
                 bpy.data.meshes.remove(obj)
+        self.has_void = False
         return self
 
     def remove_solid(self) -> Self:
@@ -1415,6 +1439,7 @@ class Scene:
         obj = bpy.data.meshes.get("solid")
         if obj:
             bpy.data.meshes.remove(obj)
+        self.has_solid = False
         return self
 
     def render(self, pth_render: Path, trim: bool = True) -> Path:
@@ -1596,7 +1621,7 @@ class Scene:
 
     def show_axes(self) -> Self:
         """
-        Hides axes from render scene."""
+        Shows axes in the render scene."""
         col = bpy.data.collections.get("Axes")
         if col:
             col.hide_render = False
@@ -1611,7 +1636,7 @@ class Scene:
 
     def show_clusters(self) -> Self:
         """
-        Hides all spheres from render scene."""
+        Shows all clusters in the render scene."""
         col = bpy.data.collections.get("Clusters")
         if col:
             col.hide_render = False
@@ -1626,7 +1651,7 @@ class Scene:
 
     def show_solid(self) -> Self:
         """
-        Hides the solid from render scene."""
+        Shows the solid in the render scene."""
         obj = bpy.data.objects.get("solid")
         if obj:
             obj.hide_render = False
@@ -1641,7 +1666,7 @@ class Scene:
 
     def show_void(self) -> Self:
         """
-        Hides the void from render scene."""
+        Shows the void in the render scene."""
         obj = bpy.data.objects.get("void")
         if obj:
             obj.hide_render = False

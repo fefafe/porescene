@@ -160,3 +160,60 @@ def test_cells_without_volume_raise(scene):
     flat[:, 2] = 0
     with pytest.raises(ValueError, match="cell 0 span no volume"):
         scene.create_cells(flat, CORNERS)
+
+
+def _add_object_named(name):
+    mesh = bpy.data.meshes.new(name)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def test_remove_void_removes_the_void_object(scene):
+    # regression: the default ("void") is a string, so the loop used to run over
+    # the characters 'v', 'o', 'i', 'd' and never removed the object
+    _add_object_named("void")
+    scene.has_void = True
+    scene.remove_void()
+    assert bpy.data.objects.get("void") is None
+    assert bpy.data.meshes.get("void") is None
+    assert scene.has_void is False
+
+
+def test_remove_void_accepts_several_names(scene):
+    _add_object_named("void")
+    _add_object_named("void_extra")
+    scene.has_void = True
+    scene.remove_void(("void", "void_extra"))
+    assert bpy.data.objects.get("void") is None
+    assert bpy.data.objects.get("void_extra") is None
+    assert scene.has_void is False
+
+
+def test_remove_solid_removes_the_solid_and_resets_the_flag(scene):
+    _add_object_named("solid")
+    scene.has_solid = True
+    scene.remove_solid()
+    assert bpy.data.objects.get("solid") is None
+    assert scene.has_solid is False
+
+
+def test_from_json_reads_properties_and_warns_on_unknown_section(tmp_path):
+    import json as _json
+
+    pth = tmp_path / "cfg.json"
+    pth.write_text(
+        _json.dumps(
+            {
+                "image": {"width": 64, "height": 64},
+                "properties": [{"id": "radius", "heading": "Radius", "factor": 2e6}],
+                "bogus_section": {},
+            }
+        )
+    )
+    with pytest.warns(UserWarning, match="Unknown section 'bogus_section'"):
+        sc = Scene.from_json(EXTENT, pth)
+    assert sc.config_image.width == 64
+    quant = sc.config_scene.get_quantity("radius")
+    assert quant.heading == "Radius"
+    assert quant.factor == 2e6
