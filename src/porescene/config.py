@@ -17,7 +17,8 @@ This module bundles the settings used throughout :mod:`porescene`:
 """
 
 import math
-from collections.abc import Callable, Iterable, Iterator, Sequence
+import warnings
+from collections.abc import Callable, Iterator, Sequence
 from importlib import resources
 from pathlib import Path
 from typing import Self
@@ -40,6 +41,17 @@ from porescene.utility import (
     interval_round,
     unit_metric,
 )
+
+
+def _warn_unknown_keys(section: str, data: dict, keys_valid: list[str]) -> None:
+    """Warns about every key of a config section that is not recognized."""
+    for key in data:
+        if key not in keys_valid:
+            warnings.warn(
+                f"Unknown key '{key}' in the '{section}' section of the PoreScene "
+                "JSON configuration, it is ignored",
+                stacklevel=3,
+            )
 
 
 class QuantityConfiguration:
@@ -388,7 +400,7 @@ class ImageConfiguration:
         """
         Creates an :class:`ImageConfiguration` from a dictionary.
 
-        Only the ``width`` and ``height`` keys are read; other keys are ignored.
+        Only the ``width`` and ``height`` keys are read; unknown keys raise a warning.
         """
         ins = cls()
 
@@ -396,6 +408,7 @@ class ImageConfiguration:
             "width",
             "height",
         ]
+        _warn_unknown_keys("image", data, keys_valid)
 
         for key, value in data.items():
             if key in keys_valid:
@@ -459,7 +472,7 @@ class RenderConfiguration:
         """
         Creates a :class:`RenderConfiguration` from a dictionary.
 
-        Every key is optional; unknown keys are ignored.
+        Every key is optional; unknown keys raise a warning.
         """
         ins = cls()
 
@@ -475,6 +488,7 @@ class RenderConfiguration:
             "view_transform",
             "exposure",
         ]
+        _warn_unknown_keys("render", data, keys_valid)
 
         for key, value in data.items():
             if key in keys_valid:
@@ -699,8 +713,6 @@ class SceneConfiguration:
         enable_axes: bool = True,
         enable_solid: bool = True,
         enable_void: bool = False,
-        versions_solid=None,
-        versions_void=None,
         material_spheres: str | MaterialSpec = "STRUCTURE",
         material_cylinders: str | MaterialSpec = "STRUCTURE",
         material_clusters: str | MaterialSpec = "STRUCTURE",
@@ -709,10 +721,6 @@ class SceneConfiguration:
         material_cells: str | MaterialSpec = "CELL",
         palette: Palette = None,
     ):
-        if versions_void is None:
-            versions_void = {"COMPLETE", "BOTTOM", "LEFT", "RIGHT"}
-        if versions_solid is None:
-            versions_solid = {"COMPLETE", "BOTTOM", "LEFT", "RIGHT"}
         if palette is None:
             palette = Palette.load(Colormap.BATLOW)
         self._quantities = []
@@ -729,8 +737,6 @@ class SceneConfiguration:
         self.material_void = material_void
         self.material_cells = material_cells
         self.palette = palette
-        self.versions_solid = versions_solid
-        self.versions_void = versions_void
 
     def __iter__(self) -> Iterator[QuantityConfiguration]:
         """Returns a fresh iterator over the configured quantities."""
@@ -883,24 +889,6 @@ class SceneConfiguration:
     def palette(self, arg: Palette):
         self._palette = arg
 
-    @property
-    def versions_solid(self) -> set[str]:
-        """Clipping versions of the solid structure to render."""
-        return self._versions_solid
-
-    @versions_solid.setter
-    def versions_solid(self, arg: Iterable[str]):
-        self._versions_solid = set(arg)
-
-    @property
-    def versions_void(self) -> set[str]:
-        """Clipping versions of the void structure to render."""
-        return self._versions_void
-
-    @versions_void.setter
-    def versions_void(self, arg: Iterable[str]):
-        self._versions_void = set(arg)
-
 
 class AxesConfiguration:
     """
@@ -1024,6 +1012,7 @@ class AxesConfiguration:
         )
 
         keys_valid = [
+            "font_family",
             "font_size_labels",
             "font_size_ticks",
             "line_width",
@@ -1042,6 +1031,7 @@ class AxesConfiguration:
             "num_ticks_minor",
             "indent_ticks",
         ]
+        _warn_unknown_keys("axes", data, keys_valid)
 
         for key, value in data.items():
             if key in keys_valid:
@@ -1266,11 +1256,26 @@ class AxesConfiguration:
     def font_family(self) -> Path | None:
         """
         Font family for axis labels specified as :class:`Path <pathlib.Path>` to TTF file.
+
+        Also accepts the name of the bundled font (``"Inter"``) as a string, which
+        resolves to the bundled file, so it can be set from a JSON configuration.
         """
         return self._font_family
 
     @font_family.setter
-    def font_family(self, arg: Path | None):
+    def font_family(self, arg: Path | str | None):
+        if isinstance(arg, str):
+            bundled = Path(PATH_FONT).stem.split("-")[0]
+            if arg.lower() == bundled.lower():
+                ref = resources.files("porescene").joinpath(PATH_FONT)
+                arg = Path(str(ref))
+            elif Path(arg).is_file():
+                arg = Path(arg)
+            else:
+                raise ValueError(
+                    f"Unknown font family '{arg}', expected '{bundled}' or a path "
+                    "to a TTF file"
+                )
         self._font_family = arg
 
     @property
@@ -1459,63 +1464,3 @@ class AxesConfiguration:
     @value_end.setter
     def value_end(self, arg: Sequence[float]):
         self._value_end = arg
-
-
-default_config = SceneConfiguration()
-# default_config.add_quantity(
-#     QuantityConfiguration(
-#         "coordination_number",
-#         [
-#             fefacolors.lightblue,
-#             fefacolors.lightgreen,
-#             fefacolors.orange,
-#         ],
-#         heading="Coordination Number",
-#         # gradient_class=DiscreteGradient,
-#     )
-# )
-# default_config.add_quantity(
-#     QuantityConfiguration(
-#         "radius",
-#         FeFaPalette().all(),
-#         heading="Radius [μm]",
-#         orientation=Orientation.HORIZONTAL,
-#         factor=1e6,
-#         precision=-1,
-#     )
-# )
-# default_config.add_quantity(
-#     QuantityConfiguration(
-#         "saturation",
-#         [
-#             fefacolors.yellow,
-#             fefacolors.pink,
-#         ],
-#         heading="Saturation [-]",
-#         precision=3,
-#         frames_solid="LEFT",
-#     )
-# )
-# default_config.add_quantity(
-#     QuantityConfiguration(
-#         "temperature",
-#         [
-#             fefacolors.darkblue,
-#             fefacolors.red,
-#         ],
-#         heading="Temperature [\u00B0C]",  # \u00BC = degree
-#         precision=0,
-#         frames_solid="RIGHT",
-#     )
-# )
-# default_config.add_quantity(
-#     QuantityConfiguration(
-#         "vapor_pressure",
-#         [
-#             fefacolors.darkgreen,
-#             fefacolors.orange,
-#         ],
-#         heading="Pressure [Pa]",
-#         precision=0,
-#     )
-# )

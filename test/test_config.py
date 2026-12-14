@@ -322,7 +322,7 @@ def test_scene_instances_do_not_share_mutable_defaults():
     a, b = SceneConfiguration(), SceneConfiguration()
     a.add_quantity(QuantityConfiguration("radius"))
     assert len(b) == 0
-    assert a.versions_solid is not b.versions_solid
+    assert a.palette is not b.palette
 
 
 def test_scene_toggles_are_coerced_to_bool():
@@ -668,3 +668,25 @@ def test_axes_from_dict_overrides_derived_values():
 def test_axes_from_dict_ignores_unknown_keys():
     ax = AxesConfiguration.from_dict(EXTENT, {"bogus": 5})
     assert not hasattr(ax, "bogus")
+
+
+def test_from_dict_warns_on_unknown_keys():
+    with pytest.warns(UserWarning, match="Unknown key 'widht'"):
+        ImageConfiguration.from_dict({"widht": 100})
+    with pytest.warns(UserWarning, match="Unknown key 'samplse'"):
+        RenderConfiguration.from_dict({"samplse": 4})
+    with pytest.warns(UserWarning, match="Unknown key 'tick_lenght'"):
+        AxesConfiguration.from_dict(np.array([1e-4, 1e-4, 1e-4]), {"tick_lenght": 1})
+
+
+def test_from_dict_accepts_font_family_name():
+    cfg = AxesConfiguration.from_dict(
+        np.array([1e-4, 1e-4, 1e-4]), {"font_family": "Inter"}
+    )
+    assert cfg.font_family is not None
+    assert cfg.font_family.name == "Inter-Regular.ttf"
+
+
+def test_font_family_rejects_unknown_name():
+    with pytest.raises(ValueError, match="Unknown font family"):
+        AxesConfiguration(np.array([1e-4, 1e-4, 1e-4])).font_family = "Comic Sans"
