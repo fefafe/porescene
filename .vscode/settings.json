@@ -11,7 +11,5 @@
         "editor.formatOnSave": true,
     },
     "svg.preview.background": "transparent",
-    "python-envs.defaultEnvManager": "ms-python.python:poetry",
-    "python-envs.defaultPackageManager": "ms-python.python:poetry",
     "livePreview.defaultPreviewPath": "/docs/_build/html/index.html",
 }

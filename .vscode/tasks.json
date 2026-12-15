@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "PoreScene: Build docs & live preview",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": {
+        "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe"
+      },
+      "args": [
+        "-m",
+        "sphinx_autobuild",
+        "docs/source",
+        "docs/_build/html",
+        "--watch",
+        "src",
+        "--watch",
+        "pyproject.toml",
+        "--watch",
+        "CITATION.cff",
+        "--open-browser",
+        "-n"
+      ],
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}
