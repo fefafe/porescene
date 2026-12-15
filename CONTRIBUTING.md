@@ -12,6 +12,21 @@ lags behind the code.
 If you spot something that could be done better, please say so. Suggestions, bug
 reports, and pull requests are all welcome.
 
+## Getting support
+
+- **Usage questions and general discussion:** open a [GitHub
+  Discussion](https://github.com/fefafe/porescene/discussions) or an issue on
+  [GitHub](https://github.com/fefafe/porescene/issues).
+- **Bugs:** open a [bug report](https://github.com/fefafe/porescene/issues/new?template=bug_report.md)
+  with a minimal reproducing script.
+- **Feature requests:** open a [feature
+  request](https://github.com/fefafe/porescene/issues/new?template=feature_request.md).
+
+We aim to respond to new issues within one week. This is a small academic
+project maintained alongside research work, so response times can vary --
+please be patient, and feel free to ping an issue if it has been quiet for a
+while.
+
 ## Reporting issues
 
 Open an issue on [GitHub](https://github.com/fefafe/porescene/issues) and include:
