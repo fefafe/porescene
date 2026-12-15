@@ -15,16 +15,34 @@ variables, typically imported from a MATLAB ``.mat`` file:
 * :class:`StateVariableMap` -- maps a quantity to the ``.mat`` variables holding it.
 """
 
+import warnings
 from collections import defaultdict
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from math import floor
 from pathlib import Path
-from typing import Self
+from typing import Any, Self
 
 import numpy as np
 from h5py import File
 
 from porescene.utility import InterpolationType
+
+# Where PoreNetwork.from_openpnm looks for each piece of data by default. The names are
+# those OpenPNM and PoreSpy give their properties and boundary labels. Radii are not
+# listed because OpenPNM stores diameters, which from_openpnm halves.
+_OPENPNM_KEYS: dict[str, str] = {
+    "pore_position": "pore.coords",
+    "throat_neighboring_pores": "throat.conns",
+    "pore_diameter": "pore.diameter",
+    "throat_diameter": "throat.diameter",
+    "throat_length": "throat.length",
+    "pores_left": "pore.left",
+    "pores_right": "pore.right",
+    "pores_front": "pore.front",
+    "pores_back": "pore.back",
+    "pores_bottom": "pore.bottom",
+    "pores_top": "pore.top",
+}
 
 
 class PoreNetworkQuantity:
@@ -322,7 +340,8 @@ class PoreNetwork:
     Holds the network geometry (pore/throat radii and positions, boundary pores,
     connectivity and coordination numbers) together with an ordered list of
     :class:`PoreNetworkState` instances describing the network's state variables. Use
-    :meth:`from_mat` to build an instance from a MATLAB ``.mat`` file.
+    :meth:`from_mat` to build an instance from a MATLAB ``.mat`` file, or
+    :meth:`from_openpnm` to build one from an OpenPNM network.
     """
 
     def __init__(self) -> None:
@@ -609,6 +628,211 @@ class PoreNetwork:
                 )
 
         pn.load_states_from_mat(pth, vars_state, no_states, var_time=var_time)
+        return pn
+
+    @classmethod
+    def from_openpnm(
+        cls,
+        net: Mapping[str, Any],
+        extent: Sequence[float] | None = None,
+        *,
+        keys: Mapping[str, str] | None = None,
+    ) -> Self:
+        """
+        Creates a :class:`PoreNetwork` instance from an
+        `OpenPNM <https://openpnm.org>`_ network.
+
+        OpenPNM is not a dependency of PoreScene and is never imported. ``net`` may be
+        any mapping from OpenPNM property names to numpy arrays: an OpenPNM network is
+        one, since it is a ``dict``, and so is a plain ``dict`` assembled by hand.
+        Networks extracted with `PoreSpy <https://porespy.org>`_ are OpenPNM networks
+        and need no special treatment.
+
+        Only the network is imported, not any state variables, which :meth:`from_mat`
+        reads from a ``.mat`` file. States can be attached afterwards with
+        :meth:`add_state`.
+
+        .. attention::
+
+            OpenPNM stores *diameters*, while :class:`PoreNetwork` stores *radii*. The
+            diameter properties are halved on import.
+
+        .. attention::
+
+            OpenPNM indices are already ``0``-based, so, unlike with :meth:`from_mat`,
+            nothing is shifted. Boundary labels, which OpenPNM keeps as boolean masks
+            over all pores, are converted to the index arrays :class:`PoreNetwork`
+            holds.
+
+        .. attention::
+
+            Values are taken over as they are, so lengths stay in the unit of the
+            OpenPNM network. OpenPNM works in SI units by default, i.e. meters, which is
+            what the rest of PoreScene assumes. Coordinates are taken over in the order
+            OpenPNM stores them. For a network extracted from a voxel image read with
+            numpy that is numpy's axis order, the one
+            :func:`porescene.utility.volume2mesh` builds its meshes in, so no axes are
+            swapped as :meth:`from_mat` does by default for MATLAB data.
+
+        These OpenPNM properties are read by default; ``keys`` redirects any of them.
+        Properties other than the first two are optional and skipped when missing.
+
+        - :attr:`pore_position` from ``pore.coords`` (required)
+        - :attr:`throat_neighboring_pores` from ``throat.conns`` (required)
+        - :attr:`pore_radius` from ``pore.diameter``, halved
+        - :attr:`throat_radius` from ``throat.diameter``, halved
+        - :attr:`throat_length` from ``throat.length``
+        - :attr:`pores_left`, :attr:`pores_right`, :attr:`pores_front`,
+          :attr:`pores_back`, :attr:`pores_bottom` and :attr:`pores_top` from the
+          boundary labels ``pore.left``, ``pore.right``, ``pore.front``, ``pore.back``,
+          ``pore.bottom`` and ``pore.top``, as index arrays
+
+        Derived from the connectivity: :attr:`pore_coordination_number`, the number of
+        throats meeting at each pore, and :attr:`pore_neighboring_pores`, the neighbors
+        of each pore, padded with ``-1`` up to the highest coordination number.
+
+        Left as ``None`` because OpenPNM has no counterpart:
+        :attr:`throat_coordination_number`, the ``throat_radius_<side>`` and
+        ``pore_position_<side>`` of the throats leading out of the domain, and the
+        domain size, unless given as ``extent``.
+
+        Parameters
+        ----------
+        net : Mapping[str, Any]
+            The OpenPNM network, or any mapping with OpenPNM's property names.
+        extent : Sequence[float] | None, optional
+            Physical size ``(x, y, z)`` of the domain, becoming :attr:`length_x`,
+            :attr:`length_y` and :attr:`length_z`. OpenPNM does not store a domain
+            size, so give it whenever it is known.
+
+            When ``None`` (default), it is estimated as the smallest box anchored at the
+            origin that holds every pore sphere, which is exact only if the pores reach
+            the far faces of the domain. For the pores of a regular
+            :class:`openpnm.network.Cubic` network that is the case only when their
+            diameter equals the spacing.
+        keys : Mapping[str, str] | None, optional
+            Names of the OpenPNM properties to read instead of the defaults of the
+            table above, for example ``{"pore_diameter": "pore.equivalent_diameter"}``
+            for the pore size a PoreSpy extraction provides. The keys are the
+            attribute names of the table, except that the two radii are addressed as
+            ``"pore_diameter"`` and ``"throat_diameter"`` because that is what the
+            properties hold. Keys missing from the map keep their default.
+
+        Returns
+        -------
+        Self
+            :class:`PoreNetwork` instance created from the given network.
+
+        Raises
+        ------
+        ValueError
+            If the network lacks the pore coordinates or the throat connectivity, if
+            either has an unexpected shape, if the connectivity names a pore the
+            network does not have, or if ``extent`` does not hold three values.
+
+        Warns
+        -----
+        UserWarning
+            If the network has no pore or no throat diameter. The geometry is then
+            imported without the corresponding radii, which leaves
+            :attr:`pore_count` or :meth:`throat_count` at ``0`` and the pores or
+            throats out of any scene built from the network.
+
+        Examples
+        --------
+        .. code-block:: python
+            :caption: Python
+            :linenos:
+
+            import openpnm as op
+
+            net = op.network.Cubic(shape=[10, 10, 10], spacing=1e-4)
+            net["pore.diameter"] = 5e-5
+            net["throat.diameter"] = 2e-5
+
+            pn = PoreNetwork.from_openpnm(net, extent=(1e-3, 1e-3, 1e-3))
+        """
+        k = {**_OPENPNM_KEYS, **(keys or {})}
+
+        # every network has positions and connectivity, so their absence means ``net``
+        # is not one -- better to say so here than to fail somewhere in a scene
+        for attr in ("pore_position", "throat_neighboring_pores"):
+            if k[attr] not in net:
+                raise ValueError(f"Could not find property '{k[attr]}' in given network")
+
+        pn = cls()
+
+        # copies, so editing the imported network never writes through to ``net``
+        pos = np.array(net[k["pore_position"]], dtype=float)
+        if pos.ndim != 2 or pos.shape[1] != 3:
+            raise ValueError(
+                f"'{k['pore_position']}' must have shape (n_pores, 3), got {pos.shape}"
+            )
+        n_pores = len(pos)
+        pn.pore_position = pos
+
+        conns = np.array(net[k["throat_neighboring_pores"]], dtype=np.intp)
+        if conns.ndim != 2 or conns.shape[1] != 2:
+            raise ValueError(
+                f"'{k['throat_neighboring_pores']}' must have shape (n_throats, 2), "
+                f"got {conns.shape}"
+            )
+        if conns.size and (conns.min() < 0 or conns.max() >= n_pores):
+            raise ValueError(
+                f"'{k['throat_neighboring_pores']}' refers to pores outside 0 to "
+                f"{n_pores - 1}; OpenPNM indices are 0-based and must not be shifted"
+            )
+        pn.throat_neighboring_pores = conns
+
+        # OpenPNM stores diameters, PoreNetwork radii
+        for geom, key in (("pore", "pore_diameter"), ("throat", "throat_diameter")):
+            if k[key] in net:
+                setattr(
+                    pn,
+                    f"{geom}_radius",
+                    np.asarray(net[k[key]], dtype=float).ravel() / 2,
+                )
+            else:
+                warnings.warn(
+                    f"Could not find property '{k[key]}' in given network, so "
+                    f"'{geom}_radius' is not imported. Pass keys={{'{key}': ...}} to "
+                    f"read the {geom} diameter from another property.",
+                    stacklevel=2,
+                )
+
+        if k["throat_length"] in net:
+            pn.throat_length = np.array(net[k["throat_length"]], dtype=float).ravel()
+
+        # boundary labels are masks over all pores, PoreNetwork keeps indices
+        for side in ("left", "right", "front", "back", "bottom", "top"):
+            if k[f"pores_{side}"] in net:
+                mask = np.asarray(net[k[f"pores_{side}"]], dtype=bool).ravel()
+                setattr(pn, f"pores_{side}", np.flatnonzero(mask))
+
+        # coordination number and neighbor table, both from the connectivity: every
+        # throat contributes one neighbor to each of its two pores
+        src = np.concatenate([conns[:, 0], conns[:, 1]])
+        dst = np.concatenate([conns[:, 1], conns[:, 0]])
+        order = np.argsort(src, kind="stable")
+        src, dst = src[order], dst[order]
+
+        coordination = np.bincount(src, minlength=n_pores)
+        pn.pore_coordination_number = coordination
+
+        # column of each neighbor within its pore's row, counted from the row's start
+        first = np.cumsum(coordination) - coordination
+        col = np.arange(len(src)) - first[src]
+        pnp = np.full((n_pores, coordination.max(initial=0)), -1, dtype=np.intp)
+        pnp[src, col] = dst
+        pn.pore_neighboring_pores = pnp
+
+        if extent is None:
+            reach = pos if pn.pore_radius is None else pos + pn.pore_radius[:, None]
+            extent = reach.max(axis=0, initial=0.0)
+        elif len(extent) != 3:
+            raise ValueError(f"'extent' must hold three values (x, y, z), got {extent}")
+        pn.length_x, pn.length_y, pn.length_z = (float(v) for v in extent)
+
         return pn
 
     def __iter__(self) -> Iterator[PoreNetworkState]:
