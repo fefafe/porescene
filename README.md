@@ -5,6 +5,8 @@
 [![Python](https://img.shields.io/pypi/pyversions/porescene)](https://pypi.org/project/porescene/)
 [![License](https://img.shields.io/pypi/l/porescene)](https://github.com/fefafe/porescene/blob/main/LICENSE)
 [![Docs](https://readthedocs.org/projects/porescene/badge/?version=latest)](https://porescene.readthedocs.io/en/latest/?badge=latest)
+[![Tests](https://img.shields.io/github/actions/workflow/status/fefafe/porescene/test.yml?label=tests)](https://github.com/fefafe/porescene/actions/workflows/test.yml)
+[![Coverage](https://codecov.io/github/fefafe/porescene/graph/badge.svg)](https://codecov.io/github/fefafe/porescene)
 [![Release](https://img.shields.io/github/actions/workflow/status/fefafe/porescene/release.yml?label=release)](https://github.com/fefafe/porescene/actions/workflows/release.yml)
 
 PoreScene is a [Blender](https://docs.blender.org/api/current/)-based scientific
