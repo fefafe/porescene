@@ -18,7 +18,7 @@ Static visualizations
        <img class="ps-tile-image" src="_static/image/example/solid+axes.png" alt="Solid structure of a freeze-dried maltodextrin solution captured with X-ray micro-computer tomographic imaging" loading="lazy">
        <div class="ps-example-caption">
          <h3 class="ps-tile-title">Solid Structure</h3>
-         <p class="ps-tile-desc">Render a solid pore structure loaded from an OBJ mesh, with a camera, lighting, and axes.</p>
+         <p class="ps-tile-desc">Render a solid pore structure loaded from a PLY mesh, with a camera, lighting, and axes.</p>
        </div>
      </a>
      <a class="ps-tile" href="examples/segmentation.html">
@@ -63,6 +63,13 @@ Static visualizations
          <p class="ps-tile-desc">Render a series of simulation states, coloring the pores and throats by concentration on one fixed color scale.</p>
        </div>
      </a>
+     <a class="ps-tile" href="examples/network_openpnm.html">
+       <img class="ps-tile-image" src="_static/image/example/figure-openpnm.png" alt="Five renderings of a cubic pore network colored by concentration at increasing times, with a common colorbar" loading="lazy">
+       <div class="ps-example-caption">
+         <h3 class="ps-tile-title">Network from OpenPNM</h3>
+         <p class="ps-tile-desc">Solve a transient diffusion problem with OpenPNM, hand the network and its states over to PoreScene, and compose the renders with a common colorbar into one figure.</p>
+       </div>
+     </a>
      <a class="ps-tile" href="examples/voronoi_cells.html">
        <img class="ps-tile-image" src="_static/image/example/cell-porosity+axes.png" alt="Voronoi cells of a pore network, colored by their porosity" loading="lazy">
        <div class="ps-example-caption">
@@ -82,6 +89,7 @@ Static visualizations
    examples/network_coordination_number
    examples/network_random
    examples/network_state
+   examples/network_openpnm
    examples/voronoi_cells
 
 
