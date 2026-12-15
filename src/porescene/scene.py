@@ -2,6 +2,8 @@
 # Copyright (C) 2026 Felix Faber /
 # Otto von Guericke University Magdeburg, Thermal Process Engineering
 
+from __future__ import annotations
+
 import json
 import math
 import warnings
