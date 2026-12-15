@@ -1,0 +1,19 @@
+{
+    "axes": {
+        "font_size_labels": 1,
+        "font_size_ticks": 0.6,
+        "font_family": "Inter",
+        "enable_ticks": [true, true, true],
+        "enable_ticks_minor": true,
+        "line_width": 0.04,
+        "tick_length": 0.15,
+        "tick_interval": 100,
+        "precision": 2,
+        "spacing": 0.06,
+        "unit_display": "MICRO"
+    },
+    "image": {
+        "width": 2048,
+        "height": 2048
+    }
+}
