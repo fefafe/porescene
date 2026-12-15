@@ -103,6 +103,8 @@ body {
     /* tile styling */
     --ps-border-radius: 12px;
     --ps-padding-tile: 1.25rem 1.5rem;
+    --ps-padding-tile-image: 0.75rem;
+    --ps-height-figure-max: 32rem;
     --ps-shadow-clickable: 0 0 0.2rem rgba(0, 0, 0, 0.1), 0 0.2rem 0.4rem rgba(0, 0, 0, 0.2);
 
     /* sidebars */
@@ -294,7 +296,11 @@ figure.ps-figure video.ps-video {
     display: block;
     box-sizing: border-box;
     width: 100%;
-    aspect-ratio: 3 / 2;
+    /* the box follows the shape of its image, 3:2 only holds the place until it is
+       loaded; square and tall images stop growing at the maximum height */
+    height: auto;
+    max-height: var(--ps-height-figure-max);
+    aspect-ratio: auto 3 / 2;
     object-fit: contain;
     margin: 0;
     background: var(--color-background-image);
@@ -601,9 +607,11 @@ a.ps-tile:focus-visible {
 
 .ps-tile-image {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     aspect-ratio: 3 / 2;
     object-fit: contain;
+    padding: var(--ps-padding-tile-image);
     background: var(--color-background-image);
     border-radius: var(--ps-border-radius);
 }
