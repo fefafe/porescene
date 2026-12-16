@@ -27,3 +27,20 @@ jobs:
         run: uv sync --locked --python 3.13
       - name: Run tests with coverage
         run: uv run pytest --cov=porescene --cov-report=term --cov-fail-under=30
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      # Mirrors the Read the Docs build: a venv holding only docs/requirements.txt and
+      # no project install, so bpy and friends stay mocked. Warnings -- e.g. a failed
+      # autodoc import that leaves an API page empty -- fail the job.
+      - name: Install docs requirements
+        run: |
+          uv venv --python 3.13
+          uv pip sync docs/requirements.txt
+      - name: Build docs (warnings are errors)
+        run: .venv/bin/python -m sphinx --fail-on-warning --keep-going -b html docs/source docs/_build/html
