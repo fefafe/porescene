@@ -49,9 +49,10 @@ def img_pad(
     ----------
     pth_img : Path
         Path of the image file
-    pad : int | tuple[int, int, int, int], optional
-        Amount of padding to add on each side (top, right, bottom, left),
-        by default (0, 0, 0, 0)
+    pad : int | float | tuple, optional
+        Amount of padding to add on each side (top, right, bottom, left), by default
+        (0, 0, 0, 0). A value below 1 is a fraction of the image's height (top,
+        bottom) or width (left, right); a value of 1 or more is a number of pixels.
     trim: bool
         If ``True``, existing whitespace gets trimmed from the image before padding gets
         applied, by default True
@@ -72,14 +73,11 @@ def img_pad(
     width, height = img_trimmed.size
     top, right, bottom, left = pad
 
-    if top < 1:
-        pad_top = int(round(top * height))
-    if bottom < 1:
-        pad_bottom = int(round(bottom * height))
-    if left < 1:
-        pad_left = int(round(left * width))
-    if right < 1:
-        pad_right = int(round(right * width))
+    # below 1 the pad is a fraction of the image extent, 1 and above is pixels
+    pad_top = int(round(top * height)) if top < 1 else int(top)
+    pad_bottom = int(round(bottom * height)) if bottom < 1 else int(bottom)
+    pad_left = int(round(left * width)) if left < 1 else int(left)
+    pad_right = int(round(right * width)) if right < 1 else int(right)
 
     new_width = width + pad_right + pad_left
     new_height = height + pad_top + pad_bottom
@@ -93,7 +91,7 @@ def img_pad(
     img_padded.paste(img_trimmed, (pad_left, pad_top))
     img_padded.save(pth_padded, "PNG")
 
-    return pth_img
+    return pth_padded
 
 
 def compose_colorbar(
