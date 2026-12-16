@@ -2,6 +2,26 @@
 # Copyright (C) 2026 Felix Faber /
 # Otto von Guericke University Magdeburg, Thermal Process Engineering
 
+"""
+Helpers shared across :mod:`porescene`, from the enumerations that place and style
+figure elements to mesh building and the arithmetic behind colorbar ticks.
+
+The module bundles:
+
+* Enumerations -- :class:`CompassDirection`, :class:`Orientation`,
+  :class:`MultiplicationSymbol`, :class:`InterpolationType`, :class:`RenderDevice`,
+  :class:`UnitExponentMetric` and :class:`UnitPrefixMetric`.
+* Meshes -- the :class:`Mesh` container, :func:`volume2mesh` to build one from a voxel
+  image and :func:`merge_faces` to simplify it.
+* Colorbar ticks -- :func:`colorbar_limits`, :func:`colorbar_ticks`,
+  :func:`tick_labels`, :func:`interval_round`, :func:`count_decimals` and
+  :func:`unit_metric`.
+* File names -- :func:`make_id`, :func:`filepath_add_id` and :func:`filepath_read_id`.
+* SVG -- the unit conversions :func:`cm2px`, :func:`px2cm`, :func:`pt2px` and
+  :func:`px2pt`, and :func:`svg2png`.
+* Miscellaneous -- :func:`suppress_stdout` and :func:`n_equidistant`.
+"""
+
 import base64
 import contextlib
 import hashlib
@@ -37,6 +57,24 @@ def suppress_stdout() -> Generator[None]:
 
 
 def _get_spinner(text: str) -> progress.Progress:
+    """
+    Builds the progress display for a step of unknown duration.
+
+    It shows a spinner, ``text`` and the time elapsed. The display is written to
+    stderr, which leaves stdout to the output of the calling script. Being a context
+    manager, it is meant to be entered around the step, with a task added to it.
+
+    Parameters
+    ----------
+    text
+        Label shown next to the spinner. May carry :mod:`rich` markup, e.g.
+        ``"[green]Building mesh"``.
+
+    Returns
+    -------
+    progress.Progress
+        The display, not yet started.
+    """
     return progress.Progress(
         progress.SpinnerColumn(style="white"),
         progress.TextColumn(text),
@@ -46,6 +84,24 @@ def _get_spinner(text: str) -> progress.Progress:
 
 
 class CompassDirection(Enum):
+    """
+    Point of the compass that a position on a figure is named by.
+
+    It places an element relative to an image or a canvas -- the side a colorbar is set
+    on (see :func:`~porescene.image.compose_colorbar`), the edge or corner an annotation
+    is hung onto (see :meth:`~porescene.layout.SVGCanvas.add`). The value of a member is
+    its usual abbreviation, whose letters name the edges the direction touches.
+
+    ``NORTH``, ``EAST``, ``SOUTH``, ``WEST``
+        The top, right, bottom and left edge. Each names a single edge and centers the
+        element along it.
+    ``NORTHEAST``, ``SOUTHEAST``, ``SOUTHWEST``, ``NORTHWEST``
+        The corners. Each names two edges at once: the element is set on the one that
+        suits its shape or orientation and flushed towards the other, so a wide element
+        at ``SOUTHEAST`` runs along the bottom edge and ends at its right-hand side,
+        while a tall one runs down the right edge and ends at its bottom.
+    """
+
     NORTH = "N"
     NORTHEAST = "NE"
     EAST = "E"
@@ -85,6 +141,16 @@ class InterpolationType(Enum):
 
 
 class Orientation(Enum):
+    """
+    Direction along which a colorbar or a legend is laid out.
+
+    ``VERTICAL``
+        Runs from bottom to top, a legend from top to bottom. Stacked beside the image
+        it belongs to.
+    ``HORIZONTAL``
+        Runs from left to right. Stacked above or below the image.
+    """
+
     VERTICAL = "V"
     HORIZONTAL = "H"
 
@@ -123,6 +189,19 @@ class RenderDevice(Enum):
 
 
 class MultiplicationSymbol(Enum):
+    """
+    Sign written in front of the power of ten of a scaled colorbar axis.
+
+    When the tick values of a colorbar are to be read with a common power of ten, it is
+    stated once at the end of the axis instead of in every label, as the sign followed
+    by ``10`` and the exponent (see :attr:`porescene.layout.GradientAnnotation.exponent`).
+
+    ``CROSS``
+        The multiplication cross, ``×``. This is the default.
+    ``DOT``
+        The middle dot, ``·``.
+    """
+
     CROSS = "×"
     DOT = "·"
 
@@ -192,6 +271,29 @@ class UnitPrefixMetric(Enum):
 
 
 def n_equidistant(lst, n):
+    """
+    Picks ``n`` items from ``lst`` at evenly spaced positions.
+
+    For ``n >= 2`` the first and the last item are always part of the pick, and the
+    positions in between are spread as evenly as whole indices allow, each one rounded
+    down, so that the gaps differ by at most one. This is how a palette is thinned out to
+    a few colors that still span it from end to end (see
+    :meth:`porescene.color.palette.Palette.subset`).
+
+    Parameters
+    ----------
+    lst
+        Sequence to pick from, addressed by position.
+    n
+        Number of items to pick. A single one is the first item of ``lst``. Asking for
+        more than ``lst`` holds repeats items, there being no further positions to
+        choose from.
+
+    Returns
+    -------
+    list
+        The picked items, in the order they have in ``lst``.
+    """
     indices = np.linspace(0, len(lst) - 1, n, dtype=int)
     return [lst[i] for i in indices]
 
@@ -199,6 +301,15 @@ def n_equidistant(lst, n):
 class Mesh:
     """
     A simple container pairing a mesh's vertices with its faces.
+
+    Parameters
+    ----------
+    vertices
+        ``(N, 3)`` array of vertex coordinates.
+    faces
+        ``(M, K)`` array of vertex indices, one row per polygon.
+    name
+        Name of the mesh, by default ``"object"``.
     """
 
     def __init__(
