@@ -32,6 +32,21 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/porescene"]
 
+# Hatchling puts every tracked file into the sdist unless told otherwise, which would ship
+# the example data and the docs images (~140 MB, above PyPI's 100 MB upload limit). Only
+# the package, its unit tests and the metadata files go in; the wheel is built from this.
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/porescene",
+    "/test",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+    "/CITATION.cff",
+]
+# the visual checks render the example data, which the sdist does not carry
+exclude = ["/test/visual"]
+
 [dependency-groups]
 dev = [
     "fake-bpy-module (>=20260501,<20260502)",
