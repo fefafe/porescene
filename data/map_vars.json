@@ -18,7 +18,7 @@
         "pore_position_right": "pos_p_out_right",
         "pore_position_front": "pos_p_out_front",
         "pore_position_back": "pos_p_out_back",
-        "pore_radius": "r_p",
+        "pore_radius": "r_p_eqs",
         "throat_radius": "r_t",
         "throat_radius_top": "r_t_out_top",
         "throat_radius_bottom": "r_t_out_bot",
