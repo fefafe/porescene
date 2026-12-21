@@ -192,8 +192,18 @@ def main() -> None:
             f"choose from: {', '.join(available)}"
         )
 
+    failures = []
     for name in selected:
-        written = render(available[name])
+        try:
+            written = render(available[name])
+        except subprocess.CalledProcessError as e:
+            # one bad example should not block the rest of the batch
+            print(
+                f"error: {name}: example exited with status {e.returncode}; skipping",
+                file=sys.stderr,
+            )
+            failures.append(name)
+            continue
         if not written:
             # a silent zero usually means the pattern no longer matches the files the
             # example writes, e.g. after a change to how renders are named
@@ -206,6 +216,10 @@ def main() -> None:
         print(f"{name}: {len(written)} figure(s), {size:.2f} MB")
         for p in written:
             print(f"  {p.relative_to(pth_root)} ({p.stat().st_size / 1e6:.2f} MB)")
+
+    if failures:
+        print(f"failed example(s): {', '.join(failures)}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
