@@ -110,8 +110,9 @@ for name, element, align in (
 with open(pth_data / "map_vars.json") as f:
     map_vars = json.load(f)
 
-# load pore network data from MAT file
-pn = PoreNetwork.from_mat(pth_data / "pnm.mat", map_vars["data_network"])
+# load pore network data from MAT file, in the MATLAB axis order (swap_axes off), so
+# the drying front advances from the top of the figure down to its bottom
+pn = PoreNetwork.from_mat(pth_data / "pnm.mat", map_vars["data_network"], swap_axes=False)
 
 # load the saturation of every pore at the chosen step of the drying simulation
 saturation = StateVariableMap("saturation")
