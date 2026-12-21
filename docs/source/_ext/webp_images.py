@@ -20,6 +20,9 @@ Two things happen:
   normally, so the PNG ``<img>`` fallback and Sphinx's image copying are
   unaffected. The ``<source>`` URI is resolved with the same logic as
   Sphinx's own ``visit_image``, so it always points next to the ``<img>``.
+  PNG ``<img>`` tags inside raw HTML blocks (``.. raw:: html``, e.g. the tile
+  grid on the examples page) bypass image nodes, so they are wrapped directly
+  in the raw text.
 * On ``build-finished`` every PNG *referenced* by an ``<img>`` in the output
   HTML is converted to a sibling ``.webp`` file with Pillow (skipping
   up-to-date files). Unreferenced copies (e.g. the wholesale ``_static``
@@ -109,6 +112,39 @@ def wrap_images(app: Sphinx, doctree: nodes.document, docname: str) -> None:
         picture = webp_picture()
         image.replace_self(picture)
         picture += image
+
+    # Raw HTML blocks (e.g. the ``.. raw:: html`` tile grid on the examples
+    # page) bypass image nodes, so wrap their <img> tags directly in the text.
+    for raw in list(doctree.findall(nodes.raw)):
+        if raw.get("format") != "html":
+            continue
+        text = raw.astext()
+        if "<img" not in text:
+            continue
+        wrapped = _wrap_raw_images(text)
+        if wrapped != text:
+            raw.replace_self(nodes.raw("", wrapped, format="html"))
+
+
+def _wrap_raw_images(text: str) -> str:
+    """Wrap every local PNG ``<img>`` tag in *text* in a ``<picture>`` element."""
+
+    def repl(match: re.Match[str]) -> str:
+        tag = match.group(0)
+        src_match = _SRC_ATTR.search(tag)
+        if not src_match:
+            return tag
+        src = src_match.group(1)
+        if "://" in src or src.startswith("data:") or not _PNG_SUFFIX.search(src):
+            return tag
+        webp = _PNG_SUFFIX.sub(".webp", src)
+        return (
+            f'<picture class="ps-picture">'
+            f'<source srcset="{webp}" type="image/webp">'
+            f"{tag}</picture>"
+        )
+
+    return _IMG_TAG.sub(repl, text)
 
 
 def _referenced_pngs(outdir: Path) -> set[Path]:
