@@ -672,3 +672,11 @@ svg.inline-icon {
     vertical-align: baseline;
     font-size: inherit;
 }
+
+/* ============================================================ */
+/* WebP images */
+/* ============================================================ */
+
+.ps-picture {
+    display: contents;
+}

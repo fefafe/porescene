@@ -57,6 +57,7 @@ extensions = [
     "sphinxcontrib.bibtex",
     "colormap_strips",
     "carousel",
+    "webp_images",
 ]
 
 pygments_style = "porescene_pygments.PoreSceneLight"
