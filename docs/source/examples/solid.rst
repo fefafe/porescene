@@ -158,7 +158,7 @@ Full script
 The complete example, also available on GitHub:
 `example/solid.py <https://github.com/fefafe/porescene/blob/main/example/solid.py>`_.
 
-.. literalinclude:: ../../../example/solid.py
+.. literalinclude:: ../../../examples/solid.py
    :language: python
    :caption: example/solid.py
    :linenos:

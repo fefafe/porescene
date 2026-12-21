@@ -237,7 +237,7 @@ Full script
 The complete example, also available on GitHub:
 `example/voronoi_cells.py <https://github.com/fefafe/porescene/blob/main/example/voronoi_cells.py>`_.
 
-.. literalinclude:: ../../../example/voronoi_cells.py
+.. literalinclude:: ../../../examples/voronoi_cells.py
    :language: python
    :caption: example/voronoi_cells.py
    :linenos:

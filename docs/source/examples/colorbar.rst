@@ -207,7 +207,7 @@ Full script
 The complete example, also available on GitHub:
 `example/colorbar.py <https://github.com/fefafe/porescene/blob/main/example/colorbar.py>`_.
 
-.. literalinclude:: ../../../example/colorbar.py
+.. literalinclude:: ../../../examples/colorbar.py
    :language: python
    :caption: example/colorbar.py
    :linenos:

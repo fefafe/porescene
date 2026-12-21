@@ -259,7 +259,7 @@ Full script
 The complete example, also available on GitHub:
 `example/network_morphology.py <https://github.com/fefafe/porescene/blob/main/example/network_morphology.py>`_.
 
-.. literalinclude:: ../../../example/network_morphology.py
+.. literalinclude:: ../../../examples/network_morphology.py
    :language: python
    :caption: example/network_morphology.py
    :linenos:

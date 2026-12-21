@@ -415,7 +415,7 @@ Full script
 The complete example, also available on GitHub:
 `example/annotation.py <https://github.com/fefafe/porescene/blob/main/example/annotation.py>`_.
 
-.. literalinclude:: ../../../example/annotation.py
+.. literalinclude:: ../../../examples/annotation.py
    :language: python
    :caption: example/annotation.py
    :linenos:

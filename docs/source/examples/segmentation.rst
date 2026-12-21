@@ -178,7 +178,7 @@ Full script
 The complete example, also available on GitHub:
 `example/segmentation.py <https://github.com/fefafe/porescene/blob/main/example/segmentation.py>`_.
 
-.. literalinclude:: ../../../example/segmentation.py
+.. literalinclude:: ../../../examples/segmentation.py
    :language: python
    :caption: example/segmentation.py
    :linenos:

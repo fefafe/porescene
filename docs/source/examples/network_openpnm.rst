@@ -38,7 +38,7 @@ Step-by-step guide
 1. Import required modules
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Make sure to have ``porescene``, ``openpnm`` and ``svgsubfig`` installed (see
+Make sure to have ``porescene``, :mod:`openpnm` and ``svgsubfig`` installed (see
 :doc:`../installation` and the note above). At first, required modules need to be
 imported:
 
@@ -68,7 +68,7 @@ imported:
        tick_labels,
    )
 
-``openpnm`` builds the network and solves the transport problem, and
+:mod:`openpnm` builds the network and solves the transport problem, and
 :class:`~porescene.model.PoreNetwork` takes over the result, together with a
 :class:`~porescene.model.PoreNetworkState` for each point in time that holds the field
 values in a :class:`~porescene.model.PoreNetworkQuantity`. The rendering is the same as in
@@ -439,7 +439,7 @@ Full script
 The complete example, also available on GitHub:
 `example/network_openpnm.py <https://github.com/fefafe/porescene/blob/main/example/network_openpnm.py>`_.
 
-.. literalinclude:: ../../../example/network_openpnm.py
+.. literalinclude:: ../../../examples/network_openpnm.py
    :language: python
    :caption: example/network_openpnm.py
    :linenos:

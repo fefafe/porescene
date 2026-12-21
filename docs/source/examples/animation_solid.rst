@@ -224,7 +224,7 @@ Full script
 The complete example, also available on GitHub:
 `example/animation_solid.py <https://github.com/fefafe/porescene/blob/main/example/animation_solid.py>`_.
 
-.. literalinclude:: ../../../example/animation_solid.py
+.. literalinclude:: ../../../examples/animation_solid.py
    :language: python
    :caption: example/animation_solid.py
    :linenos:

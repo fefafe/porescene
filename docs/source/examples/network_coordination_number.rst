@@ -230,7 +230,7 @@ Full script
 The complete example, also available on GitHub:
 `example/network_coordination_number.py <https://github.com/fefafe/porescene/blob/main/example/network_coordination_number.py>`_.
 
-.. literalinclude:: ../../../example/network_coordination_number.py
+.. literalinclude:: ../../../examples/network_coordination_number.py
    :language: python
    :caption: example/network_coordination_number.py
    :linenos:

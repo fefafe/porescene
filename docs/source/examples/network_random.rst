@@ -215,7 +215,7 @@ Full script
 The complete example, also available on GitHub:
 `example/network_random.py <https://github.com/fefafe/porescene/blob/main/example/network_random.py>`_.
 
-.. literalinclude:: ../../../example/network_random.py
+.. literalinclude:: ../../../examples/network_random.py
    :language: python
    :caption: example/network_random.py
    :linenos:
