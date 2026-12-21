@@ -15,6 +15,7 @@ files without looking soft on high-density screens.
 import argparse
 import runpy
 import shutil
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -53,20 +54,30 @@ def _drop(sep: str) -> Callable[[str], str]:
     return lambda name: name.split(sep)[0] + ".png"
 
 
+# prefix of the colorbar renders (worker.SEPARATOR_PROPERTY joins "cb" and the quantity
+# name); a colorbar is an intermediate that compose_colorbar joins onto the render, so
+# it stays behind instead of being collected as a figure of its own
+COLORBAR_PREFIX = "cb-"
+
 # how each example's renders are collected for the docs: which files to take, how to
-# name them there, and whether they go to the single figures or the state carousel
+# name them there, and whether they go to the single figures or the state carousel.
+# A render that a colorbar is composed onto carries a "+id-<hash>" stamp from
+# compose_colorbar, which is dropped so the docs reference the plain render name; the
+# colorbar intermediate carries the same stamp and is skipped by its prefix
 EXAMPLES = [
     {"name": "annotation", "pattern": "*.png"},
     {"name": "colorbar", "pattern": "*.png"},
     {
         "name": "network_coordination_number",
-        "pattern": "*+colorbar-*.png",
-        "rename": _drop("+colorbar-"),
+        "pattern": "*+id-*.png",
+        "rename": _drop("+id-"),
+        "exclude": COLORBAR_PREFIX,
     },
     {
         "name": "network_morphology",
-        "pattern": "*+colorbar-*.png",
-        "rename": _drop("+colorbar-"),
+        "pattern": "*+id-*.png",
+        "rename": _drop("+id-"),
+        "exclude": COLORBAR_PREFIX,
     },
     {
         "name": "network_openpnm",
@@ -76,8 +87,9 @@ EXAMPLES = [
     {"name": "network_random", "pattern": "*.png"},
     {
         "name": "network_state",
-        "pattern": "*+colorbar-*.png",
-        "rename": _drop("+colorbar-"),
+        "pattern": "*+id-*.png",
+        "rename": _drop("+id-"),
+        "exclude": COLORBAR_PREFIX,
         "carousel": True,
     },
     {"name": "network_topology", "pattern": "*.png"},
@@ -87,6 +99,7 @@ EXAMPLES = [
         "name": "voronoi_cells",
         "pattern": "*+id-*.png",
         "rename": _drop("+id-"),
+        "exclude": COLORBAR_PREFIX,
     },
 ]
 
@@ -112,6 +125,7 @@ def render(spec: dict) -> list[Path]:
     pth_target = pth_carousel if carousel else pth_figure
     width = width_carousel if carousel else width_figure
     rename = spec.get("rename", lambda n: n)
+    exclude = spec.get("exclude", "")
 
     pth_target.mkdir(parents=True, exist_ok=True)
 
@@ -122,6 +136,8 @@ def render(spec: dict) -> list[Path]:
 
     written = []
     for source in sorted(pth_out.glob(spec["pattern"])):
+        if exclude and source.name.startswith(exclude):
+            continue
         target = pth_target / rename(source.name)
         save_web(source, target, width)
         written.append(target)
@@ -166,6 +182,14 @@ def main() -> None:
 
     for name in selected:
         written = render(available[name])
+        if not written:
+            # a silent zero usually means the pattern no longer matches the files the
+            # example writes, e.g. after a change to how renders are named
+            print(
+                f"warning: {name}: no figure matched pattern "
+                f"{available[name]['pattern']!r} in {pth_tmp / name}",
+                file=sys.stderr,
+            )
         size = sum(p.stat().st_size for p in written) / 1e6
         print(f"{name}: {len(written)} figure(s), {size:.2f} MB")
         for p in written:
