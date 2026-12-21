@@ -13,8 +13,8 @@ files without looking soft on high-density screens.
 """
 
 import argparse
-import runpy
 import shutil
+import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -132,7 +132,19 @@ def render(spec: dict) -> list[Path]:
     # start from an empty output directory, so everything in it afterwards is from
     # this run
     shutil.rmtree(pth_out, ignore_errors=True)
-    runpy.run_path(str(pth_examples / f"{name}.py"))
+
+    # Run the example in a SEPARATE process. Blender's bpy.data is a global
+    # singleton, so running several examples in one process makes their datablock
+    # names collide ("Spheres", "Spheres.001", ...); apply_colors then looks up
+    # "Spheres" and colors the *previous* example's mesh, leaving this example's
+    # spheres uncolored (white) or raising a length-mismatch RuntimeError. A fresh
+    # process per example gives each a clean Blender state, as the old per-example
+    # wrapper scripts did.
+    subprocess.run(
+        [sys.executable, str(pth_examples / f"{name}.py")],
+        check=True,
+        cwd=pth_root,
+    )
 
     written = []
     for source in sorted(pth_out.glob(spec["pattern"])):
