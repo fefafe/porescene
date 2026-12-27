@@ -90,6 +90,8 @@ intersphinx_mapping = {
     "rich": ("https://rich.readthedocs.io/en/stable/", None),
     "bpy": ("https://docs.blender.org/api/current/", None),
     "matplotlib": ("https://matplotlib.org/stable/", None),
+    "openpnm": ("https://openpnm.org/", None),
+    "porespy": ("https://porespy.org/", None),
 }
 
 html_theme = "furo"
