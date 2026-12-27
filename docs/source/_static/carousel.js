@@ -2,12 +2,47 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".ps-carousel").forEach(initCarousel);
 });
 
+// Inline icons so no external asset is needed. "currentColor" lets them
+// inherit the button's text color for light/dark themes (same approach as
+// copybutton.js).
+const PLAY_ICON =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" ' +
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+    'stroke-linejoin="round" aria-hidden="true">' +
+    '<polygon points="6 3 20 12 6 21 6 3"></polygon>' +
+    "</svg>";
+const PAUSE_ICON =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" ' +
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+    'stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="6" y="4" width="4" height="16"></rect>' +
+    '<rect x="14" y="4" width="4" height="16"></rect>' +
+    "</svg>";
+
 function initCarousel(root) {
     const slides = Array.from(root.querySelectorAll(".ps-carousel-slide"));
     const dotsContainer = root.querySelector(".ps-carousel-dots");
     const prevBtn = root.querySelector(".ps-carousel-prev");
     const nextBtn = root.querySelector(".ps-carousel-next");
     if (slides.length === 0) return;
+
+    // Optional per-load shuffle (``:shuffle:`` in the directive). The static
+    // HTML keeps the authored order, so without JavaScript the carousel
+    // degrades to the authored sequence. Fisher-Yates on the slides array,
+    // then re-append the nodes in the new order and activate the new first
+    // slide.
+    const track = root.querySelector(".ps-carousel-track");
+    if (root.dataset.shuffle && track) {
+        for (let i = slides.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [slides[i], slides[j]] = [slides[j], slides[i]];
+        }
+        slides.forEach((slide) => {
+            slide.classList.remove("is-active");
+            track.appendChild(slide);
+        });
+        slides[0].classList.add("is-active");
+    }
 
     let index = Math.max(
         slides.findIndex((slide) => slide.classList.contains("is-active")),
@@ -36,21 +71,85 @@ function initCarousel(root) {
     nextBtn?.addEventListener("click", () => goTo(index + 1));
     goTo(index);
 
+    // Autoplay can be stopped for three reasons, tracked separately:
+    // - userPaused: the reader clicked the toggle; latches until clicked again.
+    // - hoverPaused / focusPaused: transient; the timer resumes on its own
+    //   once the pointer or keyboard focus leaves the carousel.
+    // The toggle icon reflects the *effective* state (pause bars while the
+    // timer runs, a play triangle while stopped); styling distinguishes a
+    // transient stop (dimmed triangle) from an explicit pause (solid,
+    // brand-colored triangle).
     const intervalMs = Number(root.dataset.interval) || 5000;
-    let timer = setInterval(() => goTo(index + 1), intervalMs);
-    const stop = () => clearInterval(timer);
-    const resume = () => {
-        stop();
-        timer = setInterval(() => goTo(index + 1), intervalMs);
-    };
-    root.addEventListener("mouseenter", stop);
-    root.addEventListener("mouseleave", resume);
-    root.addEventListener("focusin", stop);
-    root.addEventListener("focusout", resume);
+    let timer = null;
+    let userPaused = false;
+    let hoverPaused = false;
+    let focusPaused = false;
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "ps-carousel-toggle";
+    root.insertBefore(toggleBtn, dotsContainer);
+
+    function sync() {
+        const playing = !userPaused && !hoverPaused && !focusPaused;
+        if (playing && timer === null) {
+            timer = setInterval(() => goTo(index + 1), intervalMs);
+        } else if (!playing && timer !== null) {
+            clearInterval(timer);
+            timer = null;
+        }
+        toggleBtn.innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
+        toggleBtn.classList.toggle("is-paused", !playing && userPaused);
+        toggleBtn.classList.toggle("is-transient", !playing && !userPaused);
+        const label = playing
+            ? "Pause automatic slide rotation"
+            : userPaused
+              ? "Resume automatic slide rotation"
+              : "Slide rotation paused while hovering or focused; activate to keep it paused";
+        toggleBtn.setAttribute("aria-label", label);
+        toggleBtn.title = playing
+            ? "Pause"
+            : userPaused
+              ? "Play"
+              : "Paused while hovering or focused";
+    }
+
+    // Clicking flips the manual pause flag. While the carousel is only
+    // transiently stopped (hover/focus), a click therefore latches the pause
+    // so it survives the pointer leaving; clicking again releases it.
+    toggleBtn.addEventListener("click", () => {
+        userPaused = !userPaused;
+        sync();
+    });
+
+    root.addEventListener("mouseenter", () => {
+        hoverPaused = true;
+        sync();
+    });
+    root.addEventListener("mouseleave", () => {
+        hoverPaused = false;
+        sync();
+    });
+    // Keyboard focus pauses as well, except on the toggle itself: a reader
+    // who tabbed to the toggle and activated "play" expects rotation to run.
+    root.addEventListener("focusin", (e) => {
+        if (e.target !== toggleBtn) {
+            focusPaused = true;
+            sync();
+        }
+    });
+    root.addEventListener("focusout", (e) => {
+        if (!root.contains(e.relatedTarget) || e.relatedTarget === toggleBtn) {
+            focusPaused = false;
+            sync();
+        }
+    });
 
     root.setAttribute("tabindex", "0");
     root.addEventListener("keydown", (e) => {
         if (e.key === "ArrowLeft") goTo(index - 1);
         if (e.key === "ArrowRight") goTo(index + 1);
     });
+
+    sync();
 }
