@@ -5,11 +5,16 @@
   usual `Home <self>` trick only appears on the root and flat leaf pages.
   Rendering the link directly here makes it reliable everywhere. It reuses
   Furo's `.sidebar-tree` markup so it inherits the navigation styling.
+
+  On the root page the entry must carry the same classes Sphinx generates
+  for a current toctree item — `current` on both the <li> and the <a>, plus
+  Furo's `current-page` on the <li> — otherwise only the bold font-weight
+  applies and the accent background/left bar/text color are missing.
 -#}
 <div class="sidebar-tree">
   <ul>
-    <li class="toctree-l1{% if pagename == 'index' %} current-page{% endif %}">
-      <a class="reference internal" href="{{ pathto('index') }}">Home</a>
+    <li class="toctree-l1{% if pagename == 'index' %} current current-page{% endif %}">
+      <a class="reference internal{% if pagename == 'index' %} current{% endif %}" href="{{ pathto('index') }}">Home</a>
     </li>
   </ul>
 </div>
