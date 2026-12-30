@@ -235,11 +235,11 @@ Full script
 -----------
 
 The complete example, also available on GitHub:
-`example/voronoi_cells.py <https://github.com/fefafe/porescene/blob/main/example/voronoi_cells.py>`_.
+`examples/voronoi_cells.py <https://github.com/fefafe/porescene/blob/main/examples/voronoi_cells.py>`_.
 
 .. literalinclude:: ../../../examples/voronoi_cells.py
    :language: python
-   :caption: example/voronoi_cells.py
+   :caption: examples/voronoi_cells.py
    :linenos:
 
 

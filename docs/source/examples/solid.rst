@@ -156,11 +156,11 @@ Full script
 -----------
 
 The complete example, also available on GitHub:
-`example/solid.py <https://github.com/fefafe/porescene/blob/main/example/solid.py>`_.
+`examples/solid.py <https://github.com/fefafe/porescene/blob/main/examples/solid.py>`_.
 
 .. literalinclude:: ../../../examples/solid.py
    :language: python
-   :caption: example/solid.py
+   :caption: examples/solid.py
    :linenos:
 
 

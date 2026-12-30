@@ -437,11 +437,11 @@ Full script
 -----------
 
 The complete example, also available on GitHub:
-`example/network_openpnm.py <https://github.com/fefafe/porescene/blob/main/example/network_openpnm.py>`_.
+`examples/network_openpnm.py <https://github.com/fefafe/porescene/blob/main/examples/network_openpnm.py>`_.
 
 .. literalinclude:: ../../../examples/network_openpnm.py
    :language: python
-   :caption: example/network_openpnm.py
+   :caption: examples/network_openpnm.py
    :linenos:
 
 

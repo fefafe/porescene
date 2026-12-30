@@ -413,11 +413,11 @@ Full script
 -----------
 
 The complete example, also available on GitHub:
-`example/annotation.py <https://github.com/fefafe/porescene/blob/main/example/annotation.py>`_.
+`examples/annotation.py <https://github.com/fefafe/porescene/blob/main/examples/annotation.py>`_.
 
 .. literalinclude:: ../../../examples/annotation.py
    :language: python
-   :caption: example/annotation.py
+   :caption: examples/annotation.py
    :linenos:
 
 

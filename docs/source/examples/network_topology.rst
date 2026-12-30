@@ -194,11 +194,11 @@ Full script
 -----------
 
 The complete example, also available on GitHub:
-`example/network_topology.py <https://github.com/fefafe/porescene/blob/main/example/network_topology.py>`_.
+`examples/network_topology.py <https://github.com/fefafe/porescene/blob/main/examples/network_topology.py>`_.
 
 .. literalinclude:: ../../../examples/network_topology.py
    :language: python
-   :caption: example/network_topology.py
+   :caption: examples/network_topology.py
    :linenos:
 
 

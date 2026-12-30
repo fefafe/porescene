@@ -176,11 +176,11 @@ Full script
 -----------
 
 The complete example, also available on GitHub:
-`example/segmentation.py <https://github.com/fefafe/porescene/blob/main/example/segmentation.py>`_.
+`examples/segmentation.py <https://github.com/fefafe/porescene/blob/main/examples/segmentation.py>`_.
 
 .. literalinclude:: ../../../examples/segmentation.py
    :language: python
-   :caption: example/segmentation.py
+   :caption: examples/segmentation.py
    :linenos:
 
 

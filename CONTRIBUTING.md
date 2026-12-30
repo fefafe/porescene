@@ -51,7 +51,7 @@ Open an issue on [GitHub](https://github.com/fefafe/porescene/issues) and includ
 
 ## Examples
 
-Scripts in `example/` read their input only from `data/` and write all output to
+Scripts in `examples/` read their input only from `data/` and write all output to
 `tmp/example/<script name>/`, which git ignores. `data/` holds nothing but the datasets
 the examples take as input. A new example should start from the paths block of an
 existing one.

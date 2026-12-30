@@ -222,11 +222,11 @@ Full script
 -----------
 
 The complete example, also available on GitHub:
-`example/animation_solid.py <https://github.com/fefafe/porescene/blob/main/example/animation_solid.py>`_.
+`examples/animation_solid.py <https://github.com/fefafe/porescene/blob/main/examples/animation_solid.py>`_.
 
 .. literalinclude:: ../../../examples/animation_solid.py
    :language: python
-   :caption: example/animation_solid.py
+   :caption: examples/animation_solid.py
    :linenos:
 
 

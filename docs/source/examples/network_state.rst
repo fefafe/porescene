@@ -315,11 +315,11 @@ Full script
 -----------
 
 The complete example, also available on GitHub:
-`example/network_state.py <https://github.com/fefafe/porescene/blob/main/example/network_state.py>`_.
+`examples/network_state.py <https://github.com/fefafe/porescene/blob/main/examples/network_state.py>`_.
 
 .. literalinclude:: ../../../examples/network_state.py
    :language: python
-   :caption: example/network_state.py
+   :caption: examples/network_state.py
    :linenos:
 
 

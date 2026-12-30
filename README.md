@@ -83,7 +83,7 @@ pth_img = image.compose_colorbar(pth_vis, pth_cb)
 print(f"Figure written to {pth_img}")
 ```
 
-Complete, runnable scripts for every feature are in [`example/`](example/).
+Complete, runnable scripts for every feature are in [`examples/`](examples/).
 
 ## Development
 
