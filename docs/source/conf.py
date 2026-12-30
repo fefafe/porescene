@@ -99,9 +99,13 @@ html_theme_options = {
     "source_repository": "https://github.com/fefafe/porescene",
     "source_branch": "main",
     "source_directory": "docs/source/",
+    "light_logo": "porescene-logo.svg",
+    "dark_logo": "porescene-logo-dark.svg",
+    "sidebar_hide_name": True,
 }
 templates_path = ["_templates"]
 html_static_path = ["_static"]
+html_favicon = "_static/favicon.ico"
 html_css_files = ["porescene.css"]
 html_js_files = ["copybutton.js", "references.js"]
 

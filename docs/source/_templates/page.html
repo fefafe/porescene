@@ -7,6 +7,8 @@
 -#}
 {% block extrahead %}
   {{ super() }}
+  {#- Crisp SVG favicon for browsers that support it; the ICO (html_favicon) remains as fallback. -#}
+  <link rel="icon" href="{{ pathto('_static/porescene-favicon.svg', 1) }}" type="image/svg+xml">
 {%- if zotero_meta is defined %}
   {#- Zotero's own item-type override (top priority in its RDF type detection). -#}
   <meta name="z:itemType" content="computerProgram">

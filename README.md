@@ -1,5 +1,10 @@
 # PoreScene
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fefafe/porescene/main/docs/source/_static/porescene-logo-dark.svg">
+  <img alt="PoreScene" src="https://raw.githubusercontent.com/fefafe/porescene/main/docs/source/_static/porescene-logo.svg" width="420">
+</picture>
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21494378.svg)](https://doi.org/10.5281/zenodo.21494378)
 [![PyPI](https://img.shields.io/pypi/v/porescene)](https://pypi.org/project/porescene/)
 [![Python](https://img.shields.io/pypi/pyversions/porescene)](https://pypi.org/project/porescene/)
