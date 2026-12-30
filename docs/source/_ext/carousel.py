@@ -1,43 +1,31 @@
-"""
-Sphinx extension: ``carousel``
+"""Sphinx extensions for figures and carousels.
 
-Example::
+Regular figures accept optional metadata alongside their normal caption::
 
-    .. carousel::
-       :interval: 2500
-       :data-modification: Felix Faber, OVGU Magdeburg. Licensed under CC-BY-4.0.
-       :data-modification-label: Visualization           # optional label override
+    .. figure:: /_static/image/example/figure-drying.png
+       :figclass: ps-figure
+       :source: Evans et al. (2026), Zenodo. https://doi.org/10.1234/abc
+       :license: CC-BY-4.0
+       :credit: Visualization by Felix Faber / OVGU Magdeburg
 
-       .. slide:: /_static/image/carousel/slide-0.png
-          :data-source: Evans et al. (2026) Zenodo. https://doi.org/10.1234/abc
+       Microstructure of a freeze-dried sugar solution.
 
-          Microstructure of a freeze-dried sugar solution.
+``source`` and ``credit`` are free-text fields; HTTP(S), DOI, and ``www.``
+URLs in them are linked.
+``license`` is rendered as a canonical, case-sensitive SPDX identifier and
+linked to the license steward's canonical URL, never to spdx.org.  Common
+author-facing spellings such as ``CC BY 4.0`` and known canonical license URLs
+are normalized to their SPDX identifiers (for example, ``CC-BY-4.0``).  For a
+license outside the built-in table, ``license-url`` supplies the actual
+canonical URL; unknown identifiers otherwise remain plain text.  Every field
+is optional, and missing or whitespace-only fields produce no row or extra
+caption spacing.  A ``<field>-label`` option overrides a row label; a quoted
+empty label suppresses the prefix.
 
-Beneath each caption, one muted line per present credit field gives credit:
-``Data source:`` (who produced the underlying data) and/or ``Data
-modification:`` (who modified the data into the render). The lines sit
-directly below each other, without a separator. The two fields are
-independent because the data creator and the modifier are often different
-people.
-
-Both fields are optional. Author a slide as ``.. slide::`` -- a ``figure`` that
-also accepts ``:data-source:`` and ``:data-modification:``. The carousel's own
-options are the fallback for any slide that does not set its own, field by
-field, so a shared credit is written once and overridden per slide where
-needed. Each field additionally accepts a ``<field>-label`` option (e.g.
-``:data-modification-label: Visualization``) that overrides the displayed
-label, with the same slide-over-carousel fallback. A quoted empty label such as
-``:data-modification-label: ""`` suppresses the prefix and renders the value as
-a plain sentence.
-
-URLs (``https://…``, ``doi.org/…``, ``www.…``) inside either field are rendered
-as hyperlinks that open in a new tab, with the URL itself as link text (APA
-reference style). Canonical, case-sensitive SPDX license identifiers
-(``CC-BY-4.0``, ``CC0-1.0``, ``ODC-By-1.0``, …) remain as link text and are
-linked to the license steward's canonical URL -- for example, ``CC-BY-4.0`` to
-``https://creativecommons.org/licenses/by/4.0/``. SPDX supplies the identifiers,
-not the link targets. Otherwise ``.. slide::`` behaves exactly like
-``.. figure::`` (same image, caption and option handling).
+The ``slide`` directive remains available for carousels.  Carousel options are
+fallbacks for each slide, field by field, and the same metadata renderer is
+used for regular figures and slides.  The ``copyright`` and ``license-url``
+options are accepted as well.
 
 Autoplay pauses while the pointer hovers the carousel or keyboard focus is
 inside it. A play/pause toggle in the upper right corner (styled like the
@@ -60,24 +48,28 @@ from html import escape
 
 from docutils import nodes
 from docutils.parsers.rst import directives
-from docutils.parsers.rst.directives.images import Figure
 from sphinx.application import Sphinx
+from sphinx.directives.patches import Figure as SphinxFigure
 from sphinx.util.docutils import SphinxDirective
 
 # Default autoplay interval (ms) when ``:interval:`` is omitted
 _DEFAULT_INTERVAL = 5000
 
-# The credit fields as (option name, default label) pairs, in render order.
-# Each field also accepts a "<name>-label" option overriding its label.
-_META_FIELDS = (
-    ("data-source", "Data source"),
-    ("data-modification", "Data modification"),
+# General figure metadata.  Each field also accepts a "<name>-label" option
+# overriding its displayed label.
+_FIGURE_META_FIELDS = (
+    ("source", "Source"),
+    ("license", "License"),
+    ("credit", "Credit"),
+    ("copyright", "Copyright"),
 )
+_FIGURE_META_KEYS = tuple(
+    key for field, _ in _FIGURE_META_FIELDS for key in (field, f"{field}-label")
+)
+_ALL_META_KEYS = tuple(dict.fromkeys((*_FIGURE_META_KEYS, "license-url")))
 
-# All accepted credit option names: the fields plus their label overrides.
-_META_KEYS = tuple(key for field, _ in _META_FIELDS for key in (field, f"{field}-label"))
-
-# Node attribute used to hand a slide's own credit fields to the carousel.
+# Node attribute used to hand a figure's own metadata to the renderer.  It is
+# removed before the node reaches the HTML writer.
 _META_ATTR = "ps_meta"
 
 # Case-sensitive SPDX identifiers (keys) and canonical license-steward URLs
@@ -93,6 +85,36 @@ _LICENSE_URLS = {
     "CC-BY-ND-4.0": "https://creativecommons.org/licenses/by-nd/4.0/",
     "CC-BY-NC-ND-4.0": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
     "ODC-By-1.0": "https://opendatacommons.org/licenses/by/1-0/",
+}
+
+# Common author-facing spellings are accepted for convenience, but the rendered
+# value is always the canonical, case-sensitive SPDX identifier.  Unknown
+# identifiers are deliberately not sent to spdx.org: a custom license can use
+# ``license-url`` to name its actual license steward instead.
+_LICENSE_URL_IDS = {
+    url.rstrip("/"): identifier for identifier, url in _LICENSE_URLS.items()
+}
+_LICENSE_ALIASES = {
+    "CC0": "CC0-1.0",
+    "CC0 1.0": "CC0-1.0",
+    "CC BY 4.0": "CC-BY-4.0",
+    "CC BY-SA 4.0": "CC-BY-SA-4.0",
+    "CC BY-NC 4.0": "CC-BY-NC-4.0",
+    "CC BY-NC-SA 4.0": "CC-BY-NC-SA-4.0",
+    "CC BY-ND 4.0": "CC-BY-ND-4.0",
+    "CC BY-NC-ND 4.0": "CC-BY-NC-ND-4.0",
+    "Creative Commons Attribution 4.0 International": "CC-BY-4.0",
+    "Creative Commons Attribution-ShareAlike 4.0 International": "CC-BY-SA-4.0",
+    "Creative Commons Attribution-NonCommercial 4.0 International": "CC-BY-NC-4.0",
+    (
+        "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International"
+    ): "CC-BY-NC-SA-4.0",
+    "Creative Commons Attribution-NoDerivatives 4.0 International": "CC-BY-ND-4.0",
+    (
+        "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International"
+    ): "CC-BY-NC-ND-4.0",
+    "ODC By 1.0": "ODC-By-1.0",
+    "Open Data Commons Attribution License 1.0": "ODC-By-1.0",
 }
 
 # Generate the license alternative from the mapping so every supported canonical
@@ -126,8 +148,11 @@ def visit_credit_link(translator: nodes.NodeVisitor, node: credit_link) -> None:
     """Render a credit link with ``target="_blank"`` (docutils cannot emit it)."""
     href = escape(node["refuri"], quote=True)
     text = escape(node.astext())
+    classes = escape(
+        " ".join(["reference", "external", *node.get("classes", [])]), quote=True
+    )
     translator.body.append(
-        f'<a class="reference external" href="{href}" target="_blank" '
+        f'<a class="{classes}" href="{href}" target="_blank" '
         f'rel="noopener noreferrer">{text}</a>'
     )
     raise nodes.SkipNode
@@ -153,7 +178,9 @@ def _linkify(text: str) -> list[nodes.Node]:
             if url is None:
                 result.append(nodes.Text(name))
             else:
-                result.append(credit_link("", name, refuri=url))
+                result.append(
+                    credit_link("", name, refuri=url, classes=["ps-license-link"])
+                )
             pos = match.end()
             continue
         url = match.group("url")
@@ -175,63 +202,158 @@ def _linkify(text: str) -> list[nodes.Node]:
     return result
 
 
-def _render_meta(figure: nodes.figure, defaults: dict[str, str]) -> None:
-    """
-    Append the credit lines to *figure*'s caption.
+def _has_text(value: object) -> bool:
+    """Whether a metadata option contains a non-whitespace value."""
+    return value is not None and bool(str(value).strip())
 
-    A slide's own fields (stored on the node by :class:`SlideDirective`) win
-    over the carousel-wide *defaults*, field by field; the same fallback
-    applies to the ``<field>-label`` options, which override the default
-    labels from :data:`_META_FIELDS`. Quoted empty labels suppress the prefix.
-    Each present field is rendered as its own muted line directly below the
-    previous one, without a separator. The temporary attribute is removed again
-    so it never reaches the output.
+
+def _license_nodes(value: str, url: str | None = None) -> list[nodes.Node]:
+    """Return a canonical SPDX label linked to its license steward.
+
+    SPDX is a naming system, not the license steward.  Consequently unknown
+    identifiers are left as text rather than being linked to spdx.org; an
+    explicit ``license-url`` is available for licenses outside the built-in
+    table.
+    """
+    identifier = value.strip()
+    identifier = _LICENSE_ALIASES.get(identifier, identifier)
+    identifier = _LICENSE_URL_IDS.get(identifier.rstrip("/"), identifier)
+    if identifier in _LICENSE_URLS:
+        return _linkify(identifier)
+    if url and url.strip():
+        return [
+            credit_link("", identifier, refuri=url.strip(), classes=["ps-license-link"])
+        ]
+    return [nodes.Text(identifier)]
+
+
+def _render_figure_meta(
+    figure: nodes.figure,
+    defaults: dict[str, str] | None = None,
+) -> None:
+    """Append the populated metadata rows to *figure*'s caption.
+
+    The normal caption is left untouched and remains the first content in the
+    caption.  Each metadata value is an inline node styled as a block row,
+    which is valid in docutils' HTML caption representation and lets CSS
+    collapse the rows cleanly when fields are absent.  No caption or row is
+    created for missing or whitespace-only values.
     """
     own = figure.attributes.pop(_META_ATTR, {})
-    parts = []
-    for key, default_label in _META_FIELDS:
+    defaults = defaults or {}
+    parts: list[tuple[str, str, str, str | None]] = []
+    for key, default_label in _FIGURE_META_FIELDS:
         value = own.get(key) or defaults.get(key)
-        if not value:
+        if not _has_text(value):
             continue
-        label = (
-            own.get(f"{key}-label") or defaults.get(f"{key}-label") or default_label
-        ).strip()
+        label_value = own.get(f"{key}-label")
+        if label_value is None:
+            label_value = defaults.get(f"{key}-label")
+        if label_value is None:
+            label_value = default_label
+        label = str(label_value).strip()
         if label in {'""', "''"}:
             label = ""
-        parts.append((label, value))
+        license_url = own.get("license-url") or defaults.get("license-url")
+        parts.append((key, label, str(value).strip(), license_url))
+
     if not parts:
         return
-    caption = next(figure.findall(nodes.caption), None)
+
+    # Sphinx normally assigns figure IDs while processing an authored caption.
+    # A metadata-only caption is created after that pass, so register an ID here
+    # to keep Sphinx's figure-number/permalink handling warning-free.
+    document = getattr(figure, "document", None)
+    if document is not None and not figure["ids"]:
+        document.set_id(figure)
+
+    # Use a direct child lookup: a caption nested in a legend is not the
+    # figure's own caption.  If necessary, insert before a legend so docutils
+    # emits one valid figcaption rather than a second one.
+    caption = next(
+        (child for child in figure.children if isinstance(child, nodes.caption)),
+        None,
+    )
     if caption is None:
         caption = nodes.caption()
-        figure += caption
-    for label, value in parts:
-        line = nodes.inline(classes=["ps-carousel-meta"])
+        insert_at = next(
+            (
+                i
+                for i, child in enumerate(figure.children)
+                if isinstance(child, nodes.legend)
+            ),
+            len(figure.children),
+        )
+        figure.insert(insert_at, caption)
+    if not caption.astext().strip():
+        if "ps-no-caption" not in caption["classes"]:
+            caption["classes"].append("ps-no-caption")
+        if "ps-no-caption" not in figure["classes"]:
+            figure["classes"].append("ps-no-caption")
+
+    for key, label, value, license_url in parts:
+        line = nodes.inline(
+            classes=[
+                "ps-figure-meta",
+                f"ps-figure-meta-{key}",
+                # Keep the old hook for carousel CSS and user customizations.
+                "ps-carousel-meta",
+            ]
+        )
         if label:
             line += nodes.Text(f"{label}: ")
-        for node in _linkify(value.strip()):
+        value_nodes = (
+            _license_nodes(value, license_url) if key == "license" else _linkify(value)
+        )
+        for node in value_nodes:
             line += node
         caption += line
 
+    if "ps-has-metadata" not in figure["classes"]:
+        figure["classes"].append("ps-has-metadata")
 
-class SlideDirective(Figure):
-    """A carousel slide: a ``figure`` that also accepts credit options."""
+
+def _render_pending_metadata(_app: Sphinx, doctree: nodes.document) -> None:
+    """Render metadata on ordinary figures after all directives have run."""
+    for figure in doctree.findall(nodes.figure):
+        if _META_ATTR in figure.attributes:
+            _render_figure_meta(figure)
+
+
+class FigureDirective(SphinxFigure):
+    """A standard Sphinx figure with optional source/license/credit metadata."""
 
     option_spec = {
-        **Figure.option_spec,
-        **{key: directives.unchanged for key in _META_KEYS},
+        **SphinxFigure.option_spec,
+        **{key: directives.unchanged for key in _ALL_META_KEYS},
     }
 
     def run(self) -> list[nodes.Node]:
-        # Read the credit fields before ``Figure.run`` consumes the options.
-        meta = {key: self.options[key] for key in _META_KEYS if self.options.get(key)}
+        # Image.run() turns every remaining option into an image attribute, so
+        # consume metadata before delegating to the standard figure directive.
+        meta: dict[str, str] = {}
+        for key in _ALL_META_KEYS:
+            if key not in self.options:
+                continue
+            value = self.options.pop(key)
+            # An empty local value does not mask a carousel-wide default.
+            if _has_text(value):
+                meta[key] = value
         result = super().run()
         if meta:
             for node in result:
-                if isinstance(node, nodes.figure):
-                    node[_META_ATTR] = meta
-                    break
+                figures = (
+                    [node]
+                    if isinstance(node, nodes.figure)
+                    else list(node.findall(nodes.figure))
+                )
+                for figure in figures:
+                    figure[_META_ATTR] = dict(meta)
         return result
+
+
+class SlideDirective(FigureDirective):
+    """The original credit-capable carousel slide, retained as an alias API."""
 
 
 class CarouselDirective(SphinxDirective):
@@ -242,7 +364,7 @@ class CarouselDirective(SphinxDirective):
         "interval": directives.positive_int,
         "class": directives.class_option,
         "shuffle": directives.flag,
-        **{key: directives.unchanged for key in _META_KEYS},
+        **{key: directives.unchanged for key in _ALL_META_KEYS},
     }
 
     def run(self) -> list[nodes.Node]:
@@ -266,7 +388,11 @@ class CarouselDirective(SphinxDirective):
             )
             return [error]
 
-        defaults = {key: self.options[key] for key in _META_KEYS if self.options.get(key)}
+        defaults = {
+            key: self.options[key]
+            for key in _ALL_META_KEYS
+            if _has_text(self.options.get(key))
+        }
 
         for i, figure in enumerate(slides):
             figure["classes"].append("ps-carousel-slide")
@@ -279,7 +405,14 @@ class CarouselDirective(SphinxDirective):
                 # is the text alternative).
                 if not image.get("alt"):
                     image["alt"] = ""
-            _render_meta(figure, defaults)
+            # Merge carousel defaults field by field, then render immediately.
+            # Ordinary figures are rendered by the doctree-read handler below;
+            # popping the attribute here prevents a second rendering pass.
+            own = figure.attributes.get(_META_ATTR, {})
+            merged = {**defaults, **own}
+            if merged:
+                figure[_META_ATTR] = merged
+            _render_figure_meta(figure)
 
         interval = self.options.get("interval", _DEFAULT_INTERVAL)
         classes = " ".join(["ps-carousel", *self.options.get("class", [])])
@@ -302,8 +435,14 @@ class CarouselDirective(SphinxDirective):
 
 def setup(app: Sphinx) -> dict[str, object]:
     app.add_node(credit_link, html=(visit_credit_link, None))
+    # Extend the standard directive rather than introducing a second figure
+    # syntax.  ``override`` is required because Sphinx registers its own figure
+    # directive during initialization.  The original slide/credit API remains
+    # registered below for existing carousel documents.
+    app.add_directive("figure", FigureDirective, override=True)
     app.add_directive("carousel", CarouselDirective)
     app.add_directive("slide", SlideDirective)
+    app.connect("doctree-read", _render_pending_metadata)
     app.add_css_file("carousel.css")
     app.add_js_file("carousel.js")
     return {"parallel_read_safe": True, "parallel_write_safe": True}

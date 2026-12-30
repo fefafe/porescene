@@ -72,8 +72,6 @@
     color: var(--color-foreground-secondary);
     font-size: 1rem;
     /* white-space: nowrap; */
-    /* overflow: hidden; */
-    /* text-overflow: ellipsis; */
     text-align: center;
     opacity: 0;
     transform: translateY(10px);
@@ -99,19 +97,27 @@
     display: none;
 }
 
-/* Credit sub-lines (data source / visualization), shown muted beneath the
+/* Metadata sub-lines (source / license / credit), shown muted beneath the
    caption text within the same caption bar. */
 .ps-carousel-slide figcaption .ps-carousel-meta {
     display: block;
     margin-top: 0.35rem;
-    font-size: 0.8rem;
+    font-size: 0.6rem;
+    line-height: 1.25;
     opacity: 0.7;
+    text-align: left;
+    overflow-wrap: anywhere;
 }
 
 .ps-carousel-slide figcaption .ps-carousel-meta a {
     color: inherit;
     text-decoration: underline;
     text-underline-offset: 2px;
+}
+
+.ps-carousel-slide figcaption .ps-license-link {
+    font-family: var(--font-stack--monospace);
+    font-weight: 600;
 }
 
 /* Credit lines already separate the caption from the dots, so captions with

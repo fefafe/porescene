@@ -922,7 +922,7 @@ article figure:not(.ps-carousel-slide) {
     box-shadow: var(--ps-shadow-clickable);
 }
 
-figure.ps-figure {
+figure.ps-figure:not(.ps-no-caption) {
     counter-increment: ps-figure;
 }
 
@@ -956,10 +956,64 @@ article figure:not(.ps-carousel-slide) > figcaption p {
     text-align: left;
 }
 
-figure.ps-figure > figcaption > p:first-of-type::before {
+figure.ps-figure > figcaption:not(.ps-no-caption) > p:first-of-type::before {
     content: "Figure " counter(ps-figure) ": ";
     color: var(--ps-teal-deep);
     font-weight: 600;
+}
+
+/* Source, license, and credit rows follow the authored caption.  They are
+   inline nodes in the doctree because docutils wraps caption children in a
+   paragraph; display:block gives them a separate visual row without emitting
+   invalid block markup inside that paragraph. */
+article figure:not(.ps-carousel-slide) > figcaption .ps-figure-meta {
+    display: block;
+    margin-top: 0.55rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--ps-border);
+    color: var(--ps-text-2);
+    font-size: 0.6rem;
+    font-weight: 400;
+    line-height: 1.25;
+    text-align: left;
+    opacity: 0.7;
+}
+
+article figure:not(.ps-carousel-slide) > figcaption .ps-figure-meta ~ .ps-figure-meta {
+    margin-top: 0.2rem;
+    padding-top: 0;
+    border-top: 0;
+}
+
+/* A metadata-only figure has no authored caption to separate from its footer,
+   and must not acquire a "Figure N" prefix through the caption rule above. */
+article figure:not(.ps-carousel-slide) > figcaption.ps-no-caption .ps-figure-meta {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+article figure:not(.ps-carousel-slide) > figcaption.ps-no-caption .ps-figure-meta ~ .ps-figure-meta {
+    margin-top: 0.2rem;
+}
+
+article figure:not(.ps-carousel-slide) > figcaption.ps-no-caption .headerlink {
+    display: none;
+}
+
+article figure:not(.ps-carousel-slide) > figcaption .ps-figure-meta a {
+    color: var(--ps-teal-deep);
+    text-decoration: underline;
+    text-decoration-thickness: 0.05em;
+    text-underline-offset: 0.15em;
+}
+
+/* SPDX identifiers are compact machine-readable labels, not prose. */
+.ps-figure-meta .ps-license-link {
+    font-family: var(--font-stack--monospace);
+    font-size: 0.95em;
+    font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 img.ps-colormap-strip {
@@ -1002,7 +1056,7 @@ img.ps-colormap-strip {
     padding: var(--ps-padding-tile);
 }
 
-/* Credit line (data source / visualization): deliberately subtle — smaller
+/* Metadata rows (source / license / credit): deliberately subtle — smaller
    than the caption, tighter line spacing, and the muted text color instead
    of carousel.css's semi-transparent secondary color. Higher specificity
    than carousel.css's rule, and this file loads later => we win. */
@@ -1012,6 +1066,8 @@ img.ps-colormap-strip {
     line-height: 1.45;               /* article default is a loose 1.7 */
     color: var(--ps-text-2);
     opacity: 1;
+    text-align: left;
+    overflow-wrap: anywhere;
 }
 
 /* Consecutive credit lines sit directly below each other, without a gap. */
