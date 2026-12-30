@@ -16,8 +16,8 @@ papers, presentations, and animations.
 .. carousel::
    :interval: 3500
    :shuffle:
-   :data-modification: Data processing and visualization with PoreScene by Felix Faber. Image licensed under CC-BY-4.0.
-   :data-modification-label: ""
+   :credit: Data processing and visualization with PoreScene by Felix Faber. Image licensed under CC-BY-4.0.
+   :credit-label: ""
 
     .. slide:: /_static/image/carousel/startpage/slide-0.png
        :data-source: Gruber, S., Faber, F., Vorhauer-Huget, N., & Foerst, P. (2026). Microstructure of a freeze-dried aqueous solution of maltodextrin DE 12 (5 % w/w) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24122351. Licensed under CC-BY-4.0.
