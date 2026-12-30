@@ -1,10 +1,5 @@
 # PoreScene
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fefafe/porescene/main/docs/source/_static/porescene-logo-dark.svg">
-  <img alt="PoreScene" src="https://raw.githubusercontent.com/fefafe/porescene/main/docs/source/_static/porescene-logo.svg" width="420">
-</picture>
-
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21494378.svg)](https://doi.org/10.5281/zenodo.21494378)
 [![PyPI](https://img.shields.io/pypi/v/porescene)](https://pypi.org/project/porescene/)
 [![Python](https://img.shields.io/pypi/pyversions/porescene)](https://pypi.org/project/porescene/)
@@ -12,6 +7,13 @@
 [![Docs](https://readthedocs.org/projects/porescene/badge/?version=latest)](https://porescene.readthedocs.io/en/latest/?badge=latest)
 [![Tests](https://img.shields.io/github/actions/workflow/status/fefafe/porescene/test.yml?label=tests)](https://github.com/fefafe/porescene/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/actions/workflow/status/fefafe/porescene/release.yml?label=release)](https://github.com/fefafe/porescene/actions/workflows/release.yml)
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fefafe/porescene/main/docs/source/_static/porescene-logo-dark.svg">
+    <img alt="PoreScene" src="https://raw.githubusercontent.com/fefafe/porescene/main/docs/source/_static/porescene-logo.svg" width="420">
+  </picture>
+</p>
 
 PoreScene is a [Blender](https://docs.blender.org/api/current/)-based scientific
 visualization toolkit for porous media. It renders tomographic images, generated and
