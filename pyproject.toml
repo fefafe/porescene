@@ -60,6 +60,13 @@ dev = [
     "pygments-styles (>=0.3.0,<0.4.0)",
     "pip-tools (>=7.6.0,<8.0.0)",
     "sphinxcontrib-bibtex (>=2.7.0,<3.0.0)",
+    "requests>=2.34.2",
+    "rich>=15.0.0",
+    "numpy>=2.5.4",
+    "scikit-image>=0.26.0",
+    "tifffile>=2026.12.12",
+    "matplotlib>=3.11.2",
+    "imagecodecs>=2026.11.11",
 ]
 
 [tool.pytest.ini_options]

@@ -18,61 +18,90 @@ papers, presentations, and animations.
    :shuffle:
    :credit: Data processing and visualization with PoreScene by Felix Faber. Image licensed under CC-BY-4.0.
    :credit-label: ""
+   :source-label: Data source
 
-    .. slide:: /_static/image/carousel/startpage/slide-0.png
-       :data-source: Gruber, S., Faber, F., Vorhauer-Huget, N., & Foerst, P. (2026). Microstructure of a freeze-dried aqueous solution of maltodextrin DE 12 (5 % w/w) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24122351. Licensed under CC-BY-4.0.
+   .. slide:: /_static/image/carousel/startpage/slide-0.png
+      :source: Gruber, S., Faber, F., Vorhauer-Huget, N., & Foerst, P. (2026). Microstructure of a freeze-dried aqueous solution of maltodextrin DE 12 (5 % w/w) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24122351. Licensed under CC-BY-4.0.
 
       Microstructure of a freeze-dried sugar solution.
 
-   .. figure:: /_static/image/carousel/startpage/slide-1.png
+   .. slide:: /_static/image/carousel/startpage/slide-1.png
+      :source: Neumann, R., Andreeta, M., & Lucas-Oliveira, E. (2020). 11 Sandstones: Raw, filtered and segmented data [Dataset]. Digital Porous Media Portal. https://doi.org/10.17612/f4h1-w124. Licensed under ODC-By-1.0.
 
-      Pore and throat morphology of a reconstructed pore network.
+      Pore and throat morphology of a pore network extracted from micro-computed tomography (µ-CT) data.
 
-   .. figure:: /_static/image/carousel/startpage/slide-2.png
+   .. slide:: /_static/image/carousel/startpage/slide-2.png
+      :source: Aamer, E., Faber, F., Bhaskaran, S., Dürr, R., Bettenbrock, K., Kienle, A., & Vorhauer-Huget, N. (2026). Pore Network Model for Study of Biofilm Growth Limitations in Porous Substrata. Transport in Porous Media, 153(1), 12. https://doi.org/10.1007/s11242-025-02261-6.
 
       Simulated lactate concentration during biofilm growth.
 
-   .. figure:: /_static/image/carousel/startpage/slide-3.png
+   .. slide:: /_static/image/carousel/startpage/slide-3.png
       :alt: PNM stick and ball representation
+      :source: Neumann, R., Andreeta, M., & Lucas-Oliveira, E. (2020). 11 Sandstones: Raw, filtered and segmented data [Dataset]. Digital Porous Media Portal. https://doi.org/10.17612/f4h1-w124. Licensed under ODC-By-1.0.
 
       Pore space tessellation of a reconstructed X-ray µ-CT image of a rock.
 
-   .. figure:: /_static/image/carousel/startpage/slide-4.png
+   .. slide:: /_static/image/carousel/startpage/slide-4.png
       :alt: Pore coordination numbers
+      :source: Altaf, H., & Vorhauer-Huget, N. (2025). Microstructure of a titanium felt porous transport layer (PTL) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.17780831. Licensed under CC-BY-4.0.
 
       Microstructure of a graded titanium felt used in PEM water electrolyzers.
 
-   .. figure:: /_static/image/carousel/startpage/slide-5.png
+   .. slide:: /_static/image/carousel/startpage/slide-5.png
+      :source: Own in-house data by Felix Faber (unpublished).
 
       Oxygen concentration during Fickian diffusion.
 
-   .. figure:: /_static/image/carousel/startpage/slide-6.png
-
-      Pore coordination numbers of a reconstructed pore network from wood.
-
-   .. figure:: /_static/image/carousel/startpage/slide-7.png
+   .. slide:: /_static/image/carousel/startpage/slide-7.png
+      :source: Own in-house data by Felix Faber (unpublished).
 
       Pore clusters of a regular pore network.
 
-   .. figure:: /_static/image/carousel/startpage/slide-8.png
+   .. slide:: /_static/image/carousel/startpage/slide-8.png
+      :source: Faber, F., Vorhauer-Huget, N., Thomik, M., Gruber, S., Först, P., & Tsotsas, E. (2025). Pore-scale study of coupled heat and mass transfer during primary freeze-drying using an irregular pore network model. Drying Technology, 43(1–2), 162–182. https://doi.org/10.1080/07373937.2024.2407062.
 
       Ice saturation in the pore space during freeze-drying.
 
-   .. figure:: /_static/image/carousel/startpage/slide-9.png
+   .. slide:: /_static/image/carousel/startpage/slide-9.png
+      :source: Own in-house data by Lars Beyer (unpublished).
 
       Structure of an *in-silico* computed biofilm.
 
-   .. figure:: /_static/image/carousel/startpage/slide-10.png
-
-      Pore and throat diameters of a regular pore network.
-
-   .. figure:: /_static/image/carousel/startpage/slide-11.png
+   .. slide:: /_static/image/carousel/startpage/slide-11.png
+      :source: Own in-house data by Simson Julian Rodrigues (unpublished).
 
       Packed bed of monodisperse alumina spheres.
 
-   .. figure:: /_static/image/carousel/startpage/slide-12.png
+   .. slide:: /_static/image/carousel/startpage/slide-12.png
+      :source: Koddenberg, T. (2025). Sample micro-CT data of wood accompanying the article “A New Dimension in Wood Anatomy Education: Exploring Softwood and Hardwood Structures in 3D” [Data set]. Zenodo. https://doi.org/10.5281/zenodo.16525101. Licensed under CC-BY-4.0.
 
-      Microstructure of a European beech wood sphere.
+      Microstructure of Scots pine (left, softwood), and poplar (right, hardwood).
+
+   .. slide:: /_static/image/carousel/startpage/slide-13.png
+      :source: Kuhlmann, K. (2022). Repository for “From µCT-Data to CFD: An Open Source Workflow for Engineering Applications.” https://doi.org/10.5281/zenodo.6521710. Licensed under CC-BY-4.0.
+
+      Open-cell foam (10 ppi).
+
+   .. slide:: /_static/image/carousel/startpage/slide-14.png
+      :source: Hapca, S., Baveye, P., Wilson, C., Lark, R. M., & Otten, W. (2015). X-ray CT soil data [Data set]. figshare. https://doi.org/10.6084/m9.figshare.1494710.v1. Licensed under CC-BY-4.0.
+
+      Soil matrix (left) and pore space (right) from X-ray computed tomography at a voxel size of 15.8 µm, both shown with dense mineral particles.
+
+   .. slide:: /_static/image/carousel/startpage/slide-15.png
+      :source: Tang, K. (2024). 3D micro/nano-CT datasets of sandstone rock, lithium-ion battery, and fuel cell used for testing P3T-Net [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12633623. Licensed under CC-BY-4.0.
+
+      Solid phase of a Li-ion battery cathode at 128 nm resolution.
+
+   .. slide:: /_static/image/carousel/startpage/slide-17.png
+      :source: Richter, Z. (2025). Pebble Coordinate Map for Generic Pebble-Bed HTGR [Data set]. Zenodo. https://doi.org/10.5281/zenodo.13987973. Licensed under CC-BY-4.0.
+
+      DEM pebble bed colored by contact coordination number (computed from the full dataset).
+
+   .. slide:: /_static/image/carousel/startpage/slide-18.png
+      :source: Kutscherauer, M., Scott, A., Böcklein, S., Mestl, G., Turek, T., & Wehinger, G. D. (2023). Supplemental material: A conjugated heat and mass transfer model to implement reaction in particle-resolved CFD simulations of catalytic fixed bed reactors. https://doi.org/10.5281/zenodo.8196558. Licensed under CC-BY-4.0.
+
+      Orientation of ring-shaped catalyst particles in a tubular packed-bed reactor.
+
 
 Navigation
 ----------
