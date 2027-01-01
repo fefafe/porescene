@@ -82,15 +82,15 @@ papers, presentations, and animations.
 
       Open-cell foam (10 ppi).
 
-   .. slide:: /_static/image/carousel/startpage/slide-14.png
-      :source: Hapca, S., Baveye, P., Wilson, C., Lark, R. M., & Otten, W. (2015). X-ray CT soil data [Data set]. figshare. https://doi.org/10.6084/m9.figshare.1494710.v1. Licensed under CC-BY-4.0.
-
-      Soil matrix (left) and pore space (right) from X-ray computed tomography at a voxel size of 15.8 µm, both shown with dense mineral particles.
-
    .. slide:: /_static/image/carousel/startpage/slide-15.png
       :source: Tang, K. (2024). 3D micro/nano-CT datasets of sandstone rock, lithium-ion battery, and fuel cell used for testing P3T-Net [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12633623. Licensed under CC-BY-4.0.
 
       Solid phase of a Li-ion battery cathode at 128 nm resolution.
+
+   .. slide:: /_static/image/carousel/startpage/slide-16.png
+      :source: Hapca, S., Baveye, P., Wilson, C., Lark, R. M., & Otten, W. (2015). X-ray CT soil data [Data set]. figshare. https://doi.org/10.6084/m9.figshare.1494710.v1. Licensed under CC-BY-4.0.
+
+      Soil matrix (left) and pore space (right) from X-ray computed tomography at a voxel size of 15.8 µm, both shown with dense mineral particles.
 
    .. slide:: /_static/image/carousel/startpage/slide-17.png
       :source: Richter, Z. (2025). Pebble Coordinate Map for Generic Pebble-Bed HTGR [Data set]. Zenodo. https://doi.org/10.5281/zenodo.13987973. Licensed under CC-BY-4.0.
