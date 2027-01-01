@@ -194,6 +194,10 @@
     width: 0.85rem;
     height: 0.85rem;
     display: block;
+    /* The icon is replaced whenever the state changes. If that happens between
+       pressing and releasing the mouse, the browser drops the click, unless the
+       button itself is the target of both. */
+    pointer-events: none;
 }
 
 .ps-carousel-toggle:hover,

@@ -72,9 +72,9 @@ function initCarousel(root) {
     goTo(index);
 
     // Autoplay can be stopped for three reasons, tracked separately:
-    // - userPaused: the reader clicked the toggle; latches until clicked again.
+    // - userPaused: the reader paused via the toggle; latches until clicked again.
     // - hoverPaused / focusPaused: transient; the timer resumes on its own
-    //   once the pointer or keyboard focus leaves the carousel.
+    //   once the mouse or keyboard focus leaves the carousel.
     // The toggle icon reflects the *effective* state (pause bars while the
     // timer runs, a play triangle while stopped); styling distinguishes a
     // transient stop (dimmed triangle) from an explicit pause (solid,
@@ -84,6 +84,7 @@ function initCarousel(root) {
     let userPaused = false;
     let hoverPaused = false;
     let focusPaused = false;
+    const isPlaying = () => !userPaused && !hoverPaused && !focusPaused;
 
     const toggleBtn = document.createElement("button");
     toggleBtn.type = "button";
@@ -91,7 +92,7 @@ function initCarousel(root) {
     root.insertBefore(toggleBtn, dotsContainer);
 
     function sync() {
-        const playing = !userPaused && !hoverPaused && !focusPaused;
+        const playing = isPlaying();
         if (playing && timer === null) {
             timer = setInterval(() => goTo(index + 1), intervalMs);
         } else if (!playing && timer !== null) {
@@ -105,7 +106,7 @@ function initCarousel(root) {
             ? "Pause automatic slide rotation"
             : userPaused
               ? "Resume automatic slide rotation"
-              : "Slide rotation paused while hovering or focused; activate to keep it paused";
+              : "Slide rotation paused while hovering or focused; activate to resume it";
         toggleBtn.setAttribute("aria-label", label);
         toggleBtn.title = playing
             ? "Pause"
@@ -114,29 +115,35 @@ function initCarousel(root) {
               : "Paused while hovering or focused";
     }
 
-    // Clicking flips the manual pause flag. While the carousel is only
-    // transiently stopped (hover/focus), a click therefore latches the pause
-    // so it survives the pointer leaving; clicking again releases it.
+    // Clicking does what the icon shows: the pause bars latch a pause, the play
+    // triangle starts the rotation, whatever stopped it. Clearing the transient
+    // flags lets it run under a resting pointer, until the pointer or keyboard
+    // focus enters again.
     toggleBtn.addEventListener("click", () => {
-        userPaused = !userPaused;
+        userPaused = isPlaying();
+        hoverPaused = false;
+        focusPaused = false;
         sync();
     });
 
-    root.addEventListener("mouseenter", () => {
+    // Only a mouse can hover. A tap also fires enter events, right before its
+    // click, and would stop the rotation before the toggle sees the click.
+    root.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse") return;
         hoverPaused = true;
         sync();
     });
-    root.addEventListener("mouseleave", () => {
+    root.addEventListener("pointerleave", () => {
         hoverPaused = false;
         sync();
     });
     // Keyboard focus pauses as well, except on the toggle itself: a reader
     // who tabbed to the toggle and activated "play" expects rotation to run.
+    // A mouse click also moves the focus into the carousel, where it stays after
+    // the pointer has left; ":focus-visible" tells it apart from keyboard focus.
     root.addEventListener("focusin", (e) => {
-        if (e.target !== toggleBtn) {
-            focusPaused = true;
-            sync();
-        }
+        focusPaused = e.target !== toggleBtn && e.target.matches(":focus-visible");
+        sync();
     });
     root.addEventListener("focusout", (e) => {
         if (!root.contains(e.relatedTarget) || e.relatedTarget === toggleBtn) {
